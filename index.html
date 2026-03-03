@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI PM Interview Coach</title>
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #161b22;
+  --surface2: #1e2530;
+  --surface3: #252d3a;
+  --border: #30363d;
+  --accent: #58a6ff;
+  --accent2: #7c3aed;
+  --green: #3fb950;
+  --yellow: #d29922;
+  --red: #f85149;
+  --orange: #e3771a;
+  --text: #e6edf3;
+  --text2: #8b949e;
+  --radius: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+.header {
+  background: linear-gradient(135deg, #1a1f2e 0%, #0d1117 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+.header-brand { display: flex; align-items: center; gap: 12px; }
+.header-brand h1 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.header-brand p { font-size: 0.75rem; color: var(--text2); margin-top: 1px; }
+.header-actions { display: flex; gap: 10px; align-items: center; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 500;
+  cursor: pointer; border: none; transition: all .15s;
+}
+.btn-primary { background: var(--accent); color: #0d0f14; }
+.btn-primary:hover { background: #79c0ff; }
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--surface2); color: var(--text); }
+.btn-green { background: var(--green); color: #0d0f14; }
+.btn-green:hover { opacity: .9; }
+.key-badge {
+  font-size: 12px; padding: 4px 10px; border-radius: 20px;
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text2); cursor: pointer;
+}
+.key-badge.set { border-color: var(--green); color: var(--green); }
+
+/* ── LAYOUT ── */
+.app-body { display: flex; height: calc(100vh - 57px); }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 280px; flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  display: flex; flex-direction: column;
+}
+.sidebar-section { padding: 16px 16px 0; }
+.sidebar-section + .sidebar-section { padding-top: 8px; }
+.sidebar-label {
+  font-size: 10px; font-weight: 600; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--text2); margin-bottom: 8px;
+}
+.progress-bar-wrap {
+  background: var(--surface2); border-radius: 4px; height: 6px; margin-bottom: 12px; overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width .4s ease;
+}
+.progress-label { font-size: 12px; color: var(--text2); margin-bottom: 8px; }
+
+.cat-btn {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; padding: 9px 12px; border-radius: 7px;
+  background: transparent; border: none; cursor: pointer;
+  color: var(--text2); font-size: 13px; text-align: left;
+  transition: all .15s; margin-bottom: 2px;
+}
+.cat-btn:hover { background: var(--surface2); color: var(--text); }
+.cat-btn.active { background: var(--surface3); color: var(--accent); }
+.cat-badge {
+  font-size: 11px; padding: 2px 7px; border-radius: 10px;
+  background: var(--surface2); color: var(--text2);
+}
+.cat-btn.active .cat-badge { background: rgba(88,166,255,.15); color: var(--accent); }
+
+.sidebar-divider { height: 1px; background: var(--border); margin: 12px 0; }
+.custom-gen-btn {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; padding: 9px 12px; border-radius: 7px;
+  background: transparent; border: none; cursor: pointer;
+  color: var(--text2); font-size: 13px; text-align: left;
+  transition: all .15s;
+}
+.custom-gen-btn:hover { background: var(--surface2); color: var(--text); }
+.custom-gen-btn.active { background: rgba(124,58,237,.12); color: var(--accent2); }
+
+/* ── MAIN ── */
+.main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+
+/* SETUP BANNER */
+.setup-banner {
+  margin: 20px 24px; padding: 16px 20px;
+  background: linear-gradient(135deg, rgba(88,166,255,.08), rgba(124,58,237,.08));
+  border: 1px solid rgba(88,166,255,.3); border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.setup-banner.hidden { display: none; }
+.setup-banner-text p { font-size: 13px; color: var(--text2); margin-top: 3px; }
+.setup-banner-text strong { color: var(--text); }
+
+/* QUESTION LIST VIEW */
+.question-list { padding: 0 24px 24px; }
+.cat-header { padding: 20px 0 12px; display: flex; align-items: baseline; gap: 12px; }
+.cat-header h2 { font-size: 1.1rem; font-weight: 600; }
+.cat-header span { font-size: 13px; color: var(--text2); }
+
+.q-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); margin-bottom: 12px;
+  cursor: pointer; transition: border-color .15s, box-shadow .15s;
+  overflow: hidden;
+}
+.q-card:hover { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(88,166,255,.2); }
+.q-card.done { border-color: rgba(63,185,80,.4); }
+.q-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(88,166,255,.3); }
+
+.q-card-header {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 16px;
+}
+.q-num {
+  min-width: 26px; height: 26px; border-radius: 50%;
+  background: var(--surface2); color: var(--text2);
+  font-size: 12px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 1px;
+}
+.q-card.done .q-num { background: rgba(63,185,80,.2); color: var(--green); }
+.q-text { font-size: 14px; line-height: 1.5; flex: 1; }
+.q-hint { font-size: 12px; color: var(--text2); font-style: italic; margin-top: 4px; }
+.q-check {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid var(--border); flex-shrink: 0; margin-top: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+}
+.q-card.done .q-check { background: var(--green); border-color: var(--green); color: #000; }
+
+/* ANSWER PANEL */
+.answer-panel {
+  border-top: 1px solid var(--border);
+  padding: 14px 16px; background: var(--surface2);
+  display: none;
+}
+.q-card.active .answer-panel { display: block; }
+.answer-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+.answer-input {
+  width: 100%; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 7px; padding: 10px 12px; color: var(--text);
+  font-size: 14px; line-height: 1.6; resize: vertical; min-height: 100px;
+  font-family: inherit;
+}
+.answer-input:focus { outline: none; border-color: var(--accent); }
+.answer-actions { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+.answer-actions .tip { font-size: 12px; color: var(--text2); margin-left: auto; }
+
+/* FEEDBACK */
+.feedback-box {
+  margin-top: 14px; padding: 14px 16px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+  font-size: 13.5px; line-height: 1.7; display: none;
+}
+.feedback-box.visible { display: block; }
+.feedback-box .score { font-size: 16px; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
+.feedback-box strong { color: var(--text); }
+.feedback-box .section-head { font-weight: 600; color: var(--accent); margin-top: 12px; margin-bottom: 4px; display: block; }
+.feedback-box .ok { color: var(--green); }
+.feedback-box .warn { color: var(--yellow); }
+.feedback-loading { display: flex; align-items: center; gap: 8px; color: var(--text2); font-size: 13px; }
+.dot-spin { display: inline-flex; gap: 3px; }
+.dot-spin span {
+  width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
+  animation: ds .8s ease-in-out infinite;
+}
+.dot-spin span:nth-child(2) { animation-delay: .15s; }
+.dot-spin span:nth-child(3) { animation-delay: .3s; }
+@keyframes ds { 0%,80%,100%{opacity:.2} 40%{opacity:1} }
+
+/* CUSTOM GENERATOR VIEW */
+.gen-view { padding: 24px; display: none; }
+.gen-view.active { display: block; }
+.gen-header { margin-bottom: 20px; }
+.gen-header h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 4px; }
+.gen-header p { font-size: 13px; color: var(--text2); }
+.gen-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.form-group label { font-size: 12px; color: var(--text2); display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: .04em; }
+.form-input {
+  width: 100%; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 7px; padding: 9px 12px; color: var(--text);
+  font-size: 13px; font-family: inherit;
+}
+.form-input:focus { outline: none; border-color: var(--accent); }
+.gen-select {
+  width: 100%; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 7px; padding: 9px 12px; color: var(--text);
+  font-size: 13px; font-family: inherit; cursor: pointer;
+}
+.gen-results { margin-top: 20px; }
+.gen-q-item {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px;
+}
+.gen-q-label { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+.gen-q-text { font-size: 14px; line-height: 1.5; }
+.gen-q-text.loading { color: var(--text2); font-style: italic; }
+.gen-q-text.error { color: var(--red); }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.7);
+  z-index: 500; display: none; align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 28px; width: 540px; max-width: 95vw;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal h2 { font-size: 1.1rem; margin-bottom: 4px; }
+.modal .sub { font-size: 13px; color: var(--text2); margin-bottom: 20px; }
+.form-group { margin-bottom: 16px; }
+.modal textarea {
+  width: 100%; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 7px; padding: 10px 12px; color: var(--text);
+  font-size: 13px; font-family: inherit; resize: vertical; min-height: 140px; line-height: 1.5;
+}
+.modal textarea:focus, .modal input:focus { outline: none; border-color: var(--accent); }
+.modal input[type=password], .modal input[type=text] {
+  width: 100%; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 7px; padding: 9px 12px; color: var(--text);
+  font-size: 13px; font-family: inherit;
+}
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+.modal-note { font-size: 11px; color: var(--text2); margin-top: 8px; }
+.modal-note a { color: var(--accent); text-decoration: none; }
+
+/* EMPTY STATE */
+.empty-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 60px 24px; text-align: center; color: var(--text2);
+  flex: 1;
+}
+.empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; }
+.empty-state h3 { font-size: 1rem; color: var(--text); margin-bottom: 6px; }
+.empty-state p { font-size: 13px; max-width: 340px; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  .sidebar { width: 220px; }
+  .gen-form { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-brand">
+    <div>
+      <h1>🎯 AI PM Interview Coach</h1>
+      <p>20 curated questions · AI feedback · Custom question generator</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span class="key-badge" id="keyBadge" onclick="openSetup()">⚙ Setup</span>
+  </div>
+</header>
+
+<!-- APP BODY -->
+<div class="app-body">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Progress</div>
+      <div class="progress-label" id="progressLabel">0 / 20 practiced</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Categories</div>
+      <button class="cat-btn active" onclick="selectCategory('all')" id="cat-all">
+        All Questions
+        <span class="cat-badge">20</span>
+      </button>
+      <button class="cat-btn" onclick="selectCategory('product')" id="cat-product">
+        Product Sense
+        <span class="cat-badge">5</span>
+      </button>
+      <button class="cat-btn" onclick="selectCategory('technical')" id="cat-technical">
+        Technical / AI
+        <span class="cat-badge">5</span>
+      </button>
+      <button class="cat-btn" onclick="selectCategory('behavioral')" id="cat-behavioral">
+        Behavioral
+        <span class="cat-badge">5</span>
+      </button>
+      <button class="cat-btn" onclick="selectCategory('strategy')" id="cat-strategy">
+        Strategy & Metrics
+        <span class="cat-badge">5</span>
+      </button>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section" style="padding-bottom: 16px;">
+      <div class="sidebar-label">Tools</div>
+      <button class="custom-gen-btn" onclick="selectCategory('generate')" id="cat-generate">
+        ✨ Custom Question Generator
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main" id="mainArea">
+
+    <!-- Setup banner -->
+    <div class="setup-banner" id="setupBanner">
+      <div class="setup-banner-text">
+        <strong>Set up your profile first</strong>
+        <p>Paste your background so AI feedback is personalized to your experience.</p>
+      </div>
+      <button class="btn btn-primary" onclick="openSetup()">Set Up →</button>
+    </div>
+
+    <!-- Question list (shown by default) -->
+    <div class="question-list" id="questionList"></div>
+
+    <!-- Custom generator view -->
+    <div class="gen-view" id="genView">
+      <div class="gen-header">
+        <h2>✨ Custom Question Generator</h2>
+        <p>Enter a target company and role — get 3 AI-crafted questions tailored to your background.</p>
+      </div>
+      <div class="gen-form">
+        <div class="form-group">
+          <label>Target Company</label>
+          <input type="text" class="form-input" id="genCompany" placeholder="e.g. Figma, Scale AI, Notion…">
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <input type="text" class="form-input" id="genRole" placeholder="e.g. Senior AI PM, Group PM…">
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select class="gen-select" id="genCategory">
+            <option value="Product Sense">Product Sense</option>
+            <option value="Technical / AI">Technical / AI</option>
+            <option value="Behavioral">Behavioral</option>
+            <option value="Strategy & Metrics">Strategy & Metrics</option>
+          </select>
+        </div>
+        <div class="form-group" style="display:flex;align-items:flex-end;">
+          <button class="btn btn-primary" onclick="generateQuestions()" style="width:100%;">Generate 3 Questions →</button>
+        </div>
+      </div>
+      <div class="gen-results" id="genResults"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- SETUP MODAL -->
+<div class="modal-overlay" id="setupModal">
+  <div class="modal">
+    <h2>⚙ Setup</h2>
+    <p class="sub">Your background is used to personalize AI feedback. Everything stays local.</p>
+
+    <div class="form-group">
+      <label style="font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px;">Your Background (2–5 sentences)</label>
+      <textarea id="userBg" placeholder="e.g. I'm a Senior PM at Figma with 5 years in design tools. Previously built ML platform at Stripe. I have a CS background and led a team of 8 across 3 product lines. Currently interviewing for AI PM roles at top-tier companies."></textarea>
+      <p class="modal-note">The richer the context, the better the feedback. Include your company, past experience, and target roles.</p>
+    </div>
+
+    <div class="form-group">
+      <label style="font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px;">Anthropic API Key</label>
+      <input type="password" id="apiKeyInput" placeholder="sk-ant-api03-…">
+      <p class="modal-note">Used only in your browser. Never sent to any server. Get one at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>.</p>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeSetup()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSetup()">Save & Start</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+const STORAGE_KEY = 'pmcoach_v2';
+let state = {
+  apiKey: '',
+  background: '',
+  done: {},       // questionId -> true
+  answers: {},    // questionId -> string
+  category: 'all',
+  activeQuestion: null
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) Object.assign(state, JSON.parse(saved));
+  } catch(e) {}
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+// ── QUESTION BANK ──
+const QUESTIONS = [
+  // Product Sense (5)
+  {
+    id: 'ps1', cat: 'product', catLabel: 'Product Sense',
+    question: "Your company just shipped an AI feature that 70% of users ignore after the first week. Walk me through how you diagnose the problem and what you do next.",
+    hint: "Structure: user research → funnel analysis → hypothesis tree → prioritized fixes."
+  },
+  {
+    id: 'ps2', cat: 'product', catLabel: 'Product Sense',
+    question: "Design an AI feature for a product used by people who aren't AI-savvy. How do you make AI feel like natural part of their existing workflow, not a separate tool?",
+    hint: "Think about meeting users where they are vs. teaching them a new paradigm."
+  },
+  {
+    id: 'ps3', cat: 'product', catLabel: 'Product Sense',
+    question: "You have $500K and 6 months. Build an AI-powered B2B product for an industry you know well. What do you build and why?",
+    hint: "Be specific about the industry and pain point. Show you understand the buyer vs. user distinction."
+  },
+  {
+    id: 'ps4', cat: 'product', catLabel: 'Product Sense',
+    question: "Pick any enterprise SaaS product and redesign its onboarding for 2026, assuming most new users grew up with AI tools and have zero patience for manuals.",
+    hint: "Consider AI-native UX patterns vs. traditional onboarding flows."
+  },
+  {
+    id: 'ps5', cat: 'product', catLabel: 'Product Sense',
+    question: "A competitor just launched a feature that your users are asking for. Should you build it, buy it, or partner? Walk through your decision framework.",
+    hint: "Think about build vs buy vs partner, differentiation, resource cost, and timeline."
+  },
+
+  // Technical / AI (5)
+  {
+    id: 'ta1', cat: 'technical', catLabel: 'Technical / AI',
+    question: "What's the difference between RAG, fine-tuning, and prompt engineering as AI product strategies? When would you choose each?",
+    hint: "Go beyond definitions — translate these into product tradeoffs: cost, latency, accuracy, maintenance."
+  },
+  {
+    id: 'ta2', cat: 'technical', catLabel: 'Technical / AI',
+    question: "Your AI feature has 94% accuracy in testing. A stakeholder says 'let's ship it.' What questions do you ask before saying yes?",
+    hint: "Think about failure modes, edge cases, real-world distribution shift, and the cost of errors."
+  },
+  {
+    id: 'ta3', cat: 'technical', catLabel: 'Technical / AI',
+    question: "How do you define and measure 'quality' for a generative AI feature? Give a concrete example from a product you've worked on.",
+    hint: "Automated metrics vs. human eval vs. business metrics — where does each fall short?"
+  },
+  {
+    id: 'ta4', cat: 'technical', catLabel: 'Technical / AI',
+    question: "Explain a key ML concept (your choice) to a non-technical stakeholder who controls your budget. What's your approach?",
+    hint: "Pick one you genuinely understand deeply. Show how you translate jargon into business value."
+  },
+  {
+    id: 'ta5', cat: 'technical', catLabel: 'Technical / AI',
+    question: "A PM-engineering disagreement: your team says an ML model needs 3 more months of training data. You're under pressure to ship. How do you resolve it?",
+    hint: "What data do you need to make the call? Who do you involve? What's the risk framework?"
+  },
+
+  // Behavioral (5)
+  {
+    id: 'bl1', cat: 'behavioral', catLabel: 'Behavioral',
+    question: "Tell me about a time you influenced a major product decision without direct authority. How did you do it and what was the outcome?",
+    hint: "STAR format. Be specific about who you needed to influence and what levers you used."
+  },
+  {
+    id: 'bl2', cat: 'behavioral', catLabel: 'Behavioral',
+    question: "Give me an example of a product bet you made that didn't work out. What happened, and what did you change afterward?",
+    hint: "Show ownership, not blame-shifting. The lesson is more important than the failure itself."
+  },
+  {
+    id: 'bl3', cat: 'behavioral', catLabel: 'Behavioral',
+    question: "Describe a time you had to kill a feature you personally loved. How did you make the call and communicate it to the team?",
+    hint: "Show data-driven thinking over personal attachment. How did you protect team morale?"
+  },
+  {
+    id: 'bl4', cat: 'behavioral', catLabel: 'Behavioral',
+    question: "Tell me about the most technically complex project you've shipped as a PM. What did you have to learn to be effective, and how did you learn it?",
+    hint: "This is about intellectual curiosity and ability to get up to speed fast. Be specific."
+  },
+  {
+    id: 'bl5', cat: 'behavioral', catLabel: 'Behavioral',
+    question: "Describe a time you had to manage up — when your manager or leadership was pushing a direction you thought was wrong. What did you do?",
+    hint: "Show that you can push back with data and respect. Did you change their mind or disagree-and-commit?"
+  },
+
+  // Strategy & Metrics (5)
+  {
+    id: 'sm1', cat: 'strategy', catLabel: 'Strategy & Metrics',
+    question: "Define the North Star metric for an AI product you've worked on. Why this metric, and what are its failure modes?",
+    hint: "A good NSM reflects long-term value. What gaming risks does it have? What does it miss?"
+  },
+  {
+    id: 'sm2', cat: 'strategy', catLabel: 'Strategy & Metrics',
+    question: "How would you evaluate whether your team should build a new AI capability in-house vs. use a third-party API (e.g., OpenAI, Anthropic)?",
+    hint: "Data privacy, cost at scale, vendor lock-in, differentiation, time to market — how do you weigh these?"
+  },
+  {
+    id: 'sm3', cat: 'strategy', catLabel: 'Strategy & Metrics',
+    question: "You need to present the ROI of your AI roadmap to the CFO next week. What's your framework and what data do you gather?",
+    hint: "Tie to revenue (expansion, retention, new users), cost savings, and competitive moat."
+  },
+  {
+    id: 'sm4', cat: 'strategy', catLabel: 'Strategy & Metrics',
+    question: "Your AI feature shows strong engagement in week 1 but drops 60% by week 4. Walk through your investigation plan.",
+    hint: "Cohort analysis, funnel drop-off, qualitative research — structure your approach."
+  },
+  {
+    id: 'sm5', cat: 'strategy', catLabel: 'Strategy & Metrics',
+    question: "How do you prioritize a roadmap when you have 10 strong ideas and resources for 3? Walk through your framework with a concrete example.",
+    hint: "Show a real framework (RICE, ICE, opportunity scoring). Then show how you handle stakeholder disagreement on priorities."
+  }
+];
+
+// ── INIT ──
+loadState();
+renderAll();
+
+function renderAll() {
+  updateKeyBadge();
+  updateSetupBanner();
+  updateProgress();
+  renderView();
+}
+
+// ── SETUP MODAL ──
+function openSetup() {
+  document.getElementById('userBg').value = state.background;
+  document.getElementById('apiKeyInput').value = state.apiKey;
+  document.getElementById('setupModal').classList.add('open');
+}
+function closeSetup() {
+  document.getElementById('setupModal').classList.remove('open');
+}
+function saveSetup() {
+  const bg = document.getElementById('userBg').value.trim();
+  const key = document.getElementById('apiKeyInput').value.trim();
+  state.background = bg;
+  state.apiKey = key;
+  saveState();
+  closeSetup();
+  updateKeyBadge();
+  updateSetupBanner();
+}
+
+function updateKeyBadge() {
+  const badge = document.getElementById('keyBadge');
+  if (state.apiKey && state.background) {
+    badge.textContent = '✓ Ready';
+    badge.className = 'key-badge set';
+  } else {
+    badge.textContent = '⚙ Setup';
+    badge.className = 'key-badge';
+  }
+}
+
+function updateSetupBanner() {
+  const banner = document.getElementById('setupBanner');
+  if (state.apiKey && state.background) {
+    banner.classList.add('hidden');
+  } else {
+    banner.classList.remove('hidden');
+  }
+}
+
+// ── PROGRESS ──
+function updateProgress() {
+  const total = QUESTIONS.length;
+  const done = Object.keys(state.done).filter(k => state.done[k]).length;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('progressLabel').textContent = `${done} / ${total} practiced`;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// ── CATEGORY SELECT ──
+function selectCategory(cat) {
+  state.category = cat;
+  state.activeQuestion = null;
+  saveState();
+
+  // Update nav active states
+  ['all','product','technical','behavioral','strategy','generate'].forEach(c => {
+    const el = document.getElementById('cat-' + c);
+    if (el) {
+      el.classList.toggle('active', c === cat);
+      if (c !== 'generate') el.classList.toggle('cat-btn', true);
+      else el.classList.toggle('custom-gen-btn', true);
+    }
+  });
+
+  renderView();
+}
+
+// ── MAIN VIEW RENDER ──
+function renderView() {
+  const listEl = document.getElementById('questionList');
+  const genEl = document.getElementById('genView');
+
+  if (state.category === 'generate') {
+    listEl.innerHTML = '';
+    genEl.classList.add('active');
+    return;
+  }
+
+  genEl.classList.remove('active');
+
+  const filtered = state.category === 'all'
+    ? QUESTIONS
+    : QUESTIONS.filter(q => q.cat === state.category);
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div class="empty-state"><div class="icon">🤔</div><h3>No questions here</h3><p>Select a category from the sidebar.</p></div>`;
+    return;
+  }
+
+  // Group by category if showing all
+  let html = '';
+  if (state.category === 'all') {
+    const cats = ['product','technical','behavioral','strategy'];
+    cats.forEach(c => {
+      const qs = QUESTIONS.filter(q => q.cat === c);
+      const label = qs[0]?.catLabel || c;
+      html += `<div class="cat-header"><h2>${label}</h2><span>${qs.length} questions</span></div>`;
+      qs.forEach((q, i) => { html += renderQuestionCard(q, i + 1); });
+    });
+  } else {
+    const label = filtered[0]?.catLabel || state.category;
+    html += `<div class="cat-header"><h2>${label}</h2><span>${filtered.length} questions</span></div>`;
+    filtered.forEach((q, i) => { html += renderQuestionCard(q, i + 1); });
+  }
+
+  listEl.innerHTML = html;
+
+  // Restore any active question state
+  if (state.activeQuestion) {
+    const card = document.getElementById('qcard-' + state.activeQuestion);
+    if (card) {
+      card.classList.add('active');
+      const ta = card.querySelector('.answer-input');
+      if (ta && state.answers[state.activeQuestion]) {
+        ta.value = state.answers[state.activeQuestion];
+      }
+    }
+  }
+}
+
+function renderQuestionCard(q, num) {
+  const isDone = state.done[q.id];
+  return `
+    <div class="q-card ${isDone ? 'done' : ''}" id="qcard-${q.id}" onclick="toggleQuestion('${q.id}')">
+      <div class="q-card-header">
+        <div class="q-num">${isDone ? '✓' : num}</div>
+        <div style="flex:1">
+          <div class="q-text">${q.question}</div>
+          <div class="q-hint">💡 ${q.hint}</div>
+        </div>
+        <div class="q-check">${isDone ? '✓' : ''}</div>
+      </div>
+      <div class="answer-panel" id="panel-${q.id}">
+        <div class="answer-label">Your Answer</div>
+        <textarea class="answer-input" id="ans-${q.id}" placeholder="Type your answer here… aim for 2–4 minutes spoken." oninput="saveAnswer('${q.id}', this.value)">${state.answers[q.id] || ''}</textarea>
+        <div class="answer-actions">
+          <button class="btn btn-primary" onclick="getFeedback(event, '${q.id}')">Get AI Feedback →</button>
+          <button class="btn btn-ghost" onclick="markDone(event, '${q.id}')">✓ Mark Practiced</button>
+          <span class="tip">No key? <a href="#" onclick="openSetup();return false;" style="color:var(--accent)">Set up API key</a></span>
+        </div>
+        <div class="feedback-box" id="fb-${q.id}"></div>
+      </div>
+    </div>
+  `;
+}
+
+// ── QUESTION INTERACTION ──
+function toggleQuestion(id) {
+  if (state.activeQuestion === id) {
+    state.activeQuestion = null;
+  } else {
+    state.activeQuestion = id;
+  }
+  saveState();
+
+  // Update classes
+  document.querySelectorAll('.q-card').forEach(el => el.classList.remove('active'));
+  if (state.activeQuestion) {
+    const card = document.getElementById('qcard-' + state.activeQuestion);
+    if (card) card.classList.add('active');
+  }
+}
+
+function saveAnswer(id, val) {
+  state.answers[id] = val;
+  saveState();
+}
+
+function markDone(e, id) {
+  e.stopPropagation();
+  state.done[id] = !state.done[id];
+  saveState();
+  updateProgress();
+  renderView();
+  // Re-open the card
+  state.activeQuestion = id;
+  const card = document.getElementById('qcard-' + id);
+  if (card) {
+    card.classList.add('active');
+    if (state.answers[id]) {
+      const ta = card.querySelector('.answer-input');
+      if (ta) ta.value = state.answers[id];
+    }
+  }
+}
+
+async function getFeedback(e, id) {
+  e.stopPropagation();
+
+  if (!state.apiKey) {
+    alert('Please add your Anthropic API key in Setup first.');
+    openSetup();
+    return;
+  }
+
+  const answer = document.getElementById('ans-' + id)?.value?.trim();
+  if (!answer) {
+    alert('Write your answer first, then get feedback.');
+    return;
+  }
+
+  const q = QUESTIONS.find(x => x.id === id);
+  const fbEl = document.getElementById('fb-' + id);
+  fbEl.classList.add('visible');
+  fbEl.innerHTML = `<div class="feedback-loading"><div class="dot-spin"><span></span><span></span><span></span></div> Getting feedback from Claude…</div>`;
+
+  const systemPrompt = `You are an expert PM interview coach. ${state.background ? `The candidate's background: ${state.background}` : 'You are coaching a PM candidate for senior AI PM roles.'} Give direct, specific, actionable feedback on their interview answers. Be honest — don't sugarcoat weak answers, but be constructive.`;
+
+  const userPrompt = `PM Interview Question (${q.catLabel}):
+"${q.question}"
+
+Candidate's Answer:
+"${answer}"
+
+Evaluate this answer. Structure your feedback as:
+
+**Score: X/10**
+
+**Strengths:**
+- [2-3 specific strengths]
+
+**Gaps:**
+- [2-3 specific weaknesses or missing elements]
+
+**STAR Check:**
+- Situation: [present / missing / vague]
+- Task: [present / missing / vague]
+- Action: [present / missing / vague]
+- Result: [present / missing / vague — did they quantify impact?]
+
+**One Thing to Add:**
+[1-2 sentences: the single most impactful addition or reframe, personalized to their background]
+
+Keep it punchy and direct. Skip the fluff.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': state.apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-opus-4-5',
+        max_tokens: 800,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userPrompt }]
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      const msg = data.error?.message || data.error?.type || 'API error';
+      fbEl.innerHTML = `<div style="color:var(--red)">⚠ ${msg}</div>`;
+      return;
+    }
+
+    const text = data.content[0].text;
+    fbEl.innerHTML = renderFeedbackMarkdown(text);
+
+    // Auto-mark as done after getting feedback
+    state.done[id] = true;
+    saveState();
+    updateProgress();
+    const card = document.getElementById('qcard-' + id);
+    if (card) card.classList.add('done');
+    const num = card?.querySelector('.q-num');
+    if (num) num.textContent = '✓';
+    const check = card?.querySelector('.q-check');
+    if (check) { check.textContent = '✓'; check.style.background = 'var(--green)'; check.style.borderColor = 'var(--green)'; }
+
+  } catch (err) {
+    fbEl.innerHTML = `<div style="color:var(--red)">⚠ ${err.message}</div>`;
+  }
+}
+
+function renderFeedbackMarkdown(text) {
+  // Simple markdown rendering
+  return text
+    .replace(/\*\*Score:\s*([^*]+)\*\*/g, '<div class="score">Score: $1</div>')
+    .replace(/\*\*([^*]+):\*\*/g, '<span class="section-head">$1:</span>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/^- (.+)$/gm, '<div style="padding-left:12px;margin:3px 0;">• $1</div>')
+    .replace(/\n\n/g, '<br><br>')
+    .replace(/\n/g, '<br>');
+}
+
+// ── CUSTOM GENERATOR ──
+let genInProgress = false;
+
+async function generateQuestions() {
+  if (genInProgress) return;
+  if (!state.apiKey) {
+    alert('Please add your Anthropic API key in Setup first.');
+    openSetup();
+    return;
+  }
+
+  const company = document.getElementById('genCompany').value.trim() || 'a top tech company';
+  const role = document.getElementById('genRole').value.trim() || 'Senior AI PM';
+  const category = document.getElementById('genCategory').value;
+
+  genInProgress = true;
+  const resultsEl = document.getElementById('genResults');
+  resultsEl.innerHTML = `
+    <div class="gen-q-item"><div class="gen-q-label">Generating…</div><div class="gen-q-text loading">Crafting 3 questions for ${role} at ${company}…</div></div>
+  `;
+
+  const systemPrompt = `You are an expert PM interview coach. ${state.background ? `Candidate background: ${state.background}` : ''} Generate tough, specific interview questions that test deep PM thinking.`;
+
+  const prompt = `Generate EXACTLY 3 tough PM interview questions for a ${role} role at ${company}.
+
+Category: ${category}
+
+Requirements for each question:
+1. Specific to ${company}'s products, market position, or known challenges (if the company is well-known)
+2. Tests real PM thinking, not just recitation of frameworks
+3. Has a clear "strong candidate" answer direction${state.background ? `\n4. Can draw on the candidate's background where relevant` : ''}
+
+Return ONLY a JSON array of 3 strings, each string being one question. No explanations, no preamble. Example format:
+["Question 1?", "Question 2?", "Question 3?"]`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': state.apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-opus-4-5',
+        max_tokens: 600,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      resultsEl.innerHTML = `<div class="gen-q-item"><div class="gen-q-text error">⚠ ${data.error?.message || 'API error'}</div></div>`;
+      genInProgress = false;
+      return;
+    }
+
+    let rawText = data.content[0].text.trim();
+    if (rawText.startsWith('```')) rawText = rawText.replace(/```json\n?|```/g, '').trim();
+
+    let questions;
+    try {
+      questions = JSON.parse(rawText);
+    } catch(e) {
+      // Fallback: try to extract quoted strings
+      const matches = rawText.match(/"([^"]+\?)"/g);
+      questions = matches ? matches.map(m => m.replace(/"/g, '')) : [rawText];
+    }
+
+    resultsEl.innerHTML = questions.map((q, i) => `
+      <div class="gen-q-item">
+        <div class="gen-q-label">Question ${i + 1} · ${category}</div>
+        <div class="gen-q-text">${q}</div>
+      </div>
+    `).join('');
+
+  } catch(err) {
+    resultsEl.innerHTML = `<div class="gen-q-item"><div class="gen-q-text error">⚠ ${err.message}</div></div>`;
+  }
+
+  genInProgress = false;
+}
+
+// ── KEYBOARD SHORTCUT ──
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeSetup();
+});
+document.getElementById('setupModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeSetup();
+});
+</script>
+</body>
+</html>
