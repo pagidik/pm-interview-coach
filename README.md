@@ -1,7 +1,7 @@
 # 🎯 AI PM Interview Coach
 
 [![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Live Demo](https://img.shields.io/badge/Demo-Live-green.svg)](https://pm-interview-coach.vercel.app)
+[![Live Demo](https://img.shields.io/badge/Demo-Live-green.svg)](https://2026-02-25-ai-pm-interview-prep.vercel.app)
 [![No Backend](https://img.shields.io/badge/Backend-None-orange.svg)](#)
 
 > 20 curated PM interview questions · Real-time AI feedback · Custom question generator — runs entirely in your browser.
@@ -34,7 +34,7 @@ All AI calls go directly from your browser to Anthropic's API. No data is collec
 ## Quick Start
 
 ### Option 1: Use the Live Demo
-👉 [pm-interview-coach.vercel.app](https://pm-interview-coach.vercel.app)
+👉 [2026-02-25-ai-pm-interview-prep.vercel.app](https://2026-02-25-ai-pm-interview-prep.vercel.app)
 
 Get an Anthropic API key at [console.anthropic.com](https://console.anthropic.com) (takes 2 minutes), then click **Setup** to add your background + key.
 
