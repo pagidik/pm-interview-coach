@@ -1,130 +1,61 @@
-# 🎯 AI PM Interview Coach
+# PM Interview Coach
 
-[![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Live Demo](https://img.shields.io/badge/Demo-Live-green.svg)](https://2026-02-25-ai-pm-interview-prep.vercel.app)
-[![No Backend](https://img.shields.io/badge/Backend-None-orange.svg)](#)
+Practice a product interview out loud. Answer one question against the clock, handle a follow-up, then compare your second attempt with your first.
 
-> 20 curated PM interview questions · Real-time AI feedback · Custom question generator — runs entirely in your browser.
+**[Download the app](https://github.com/pagidik/pm-interview-coach/archive/refs/heads/master.zip)** · Unzip the folder and open `index.html` in a modern browser. The 20-question bank and timed rehearsals work offline without an account, subscription or API key.
 
----
+![Timed practice with a product question, scratchpad and optional microphone](docs/rehearsal.png)
 
-## What It Does
+## Try a three-minute interview
 
-AI PM Interview Coach helps product managers prepare for senior/staff AI PM interviews with:
+1. Choose a topic and select **Start rehearsal**, or open any question and choose **Rehearse this question**.
+2. Keep the two-minute timer or switch to one or four minutes. Speak out loud or use the scratchpad. Turn on **Record my voice** if you want playback.
+3. Finish your answer, then start the one-minute follow-up. Each question has its own follow-up and checklist.
+4. Listen back and check what you covered. Write down one thing to change. **Save review** records the timing, checks and goal. Saving scratchpads is optional.
+5. Pick **Try again** to compare attempts, **Print review** for a copy, or **Next question** to continue.
 
-- **20 curated questions** across 4 categories: Product Sense, Technical/AI, Behavioral, Strategy & Metrics
-- **Real-time AI feedback** from Claude — scores your answer, highlights gaps, gives STAR framework analysis
-- **Custom question generator** — enter a target company + role and get 3 tailored questions
-- **Progress tracking** — mark questions as practiced, track your prep completion
-- **Personalized feedback** — paste your background once and every AI response references your specific experience
+Reviews are self-assessments. The queue puts overdue questions first, then ones you have yet to try. Checking zero or one item schedules a review in one day, two items in three days, and all three in a week. **Mark practiced** in the question bank tracks written practice separately.
 
-All AI calls go directly from your browser to Anthropic's API. No data is collected, no backend involved.
+## Keep control of your data
 
----
+- The rehearsal page loads local assets and sends no API requests. Recording is optional. Download any audio you want to keep before you retry or leave. Recordings are never saved to history.
+- **History** holds the latest 80 reviews in browser storage. Delete individual reviews there. Browser storage may vary by folder when opening local files. Use the same local server address below for consistent storage.
+- **History → Move progress between devices** exports dates, question IDs, times and checks as JSON. You can opt into including saved scratchpads and goals in plain text. Keep that file private. Imports skip existing reviews and stop if the merged history would exceed 80. The file excludes recordings, written bank drafts, settings and keys.
+- The question bank saves written drafts, practice marks, the selected category, optional background and model preference in the browser. Keep confidential details out of your answers.
+- **AI settings** is optional. Requesting written feedback sends the prompt, answer and optional background to Anthropic. Generating questions sends the company, role, category and optional background. Requests use your own Anthropic API key and may incur charges. New keys stay in page memory until you reload or leave. If an older version saved a key, open settings and save again to remove the stored copy. Clear the field before saving to disconnect.
 
-## Who It's For
+## Optional local server
 
-- AI Product Managers preparing for senior/staff PM interviews
-- PMs transitioning into AI-focused roles
-- Anyone practicing PM interview skills who wants honest, specific AI feedback
-- TPMs, Engineering Managers moving into PM roles
+From the extracted folder, install the Python dependency in a virtual environment and start the server.
 
----
-
-## Quick Start
-
-### Option 1: Use the Live Demo
-👉 [2026-02-25-ai-pm-interview-prep.vercel.app](https://2026-02-25-ai-pm-interview-prep.vercel.app)
-
-Get an Anthropic API key at [console.anthropic.com](https://console.anthropic.com) (takes 2 minutes), then click **Setup** to add your background + key.
-
-### Option 2: Run Locally
-
-```bash
-# Clone the repo
-git clone https://github.com/pagidik/pm-interview-coach.git
-cd pm-interview-coach
-
-# Just open index.html — no server needed
-open index.html
-# or on Windows:
-start index.html
+```sh
+python -m pip install -r requirements.txt
+python app.py
 ```
 
-That's it. Pure static HTML, zero dependencies, zero build step.
+Open [127.0.0.1:5050](http://127.0.0.1:5050/). A localhost origin is also useful if your browser restricts microphone access on local files.
 
----
+The optional Flask API keeps the earlier endpoints. `GET /api/questions` serves the shared 20 questions plus four career questions for API clients. `POST /api/feedback` and `POST /api/generate_question` use a caller-supplied `api_key`. Set `COACH_MODEL` to choose a model for the Python endpoints. The browser's optional AI tools call Anthropic directly using the model in **AI settings**.
 
-## Usage
+## Development
 
-1. **Click "Setup"** in the top right — paste your background (2–5 sentences) and your Anthropic API key
-2. **Browse questions** by category in the left sidebar
-3. **Click any question** to expand it and write your answer
-4. **Click "Get AI Feedback"** — Claude scores your answer and gives specific, actionable notes
-5. **Use the Custom Generator** to create company-specific questions for your target role
+Keep question IDs stable so that old drafts and reviews still open. The array in [questions.js](questions.js) is JSON shared by the browser, Node tests and Flask. A new question needs a hint, a follow-up, and one specific self-review criterion.
 
-### Tips
-- Write answers as if speaking aloud — aim for 2–4 minutes of content
-- Don't skip the STAR structure — the feedback will catch you
-- Use the custom generator to simulate your actual target interviews
+Run the unit checks with a recent Node.js and the Python dependency above.
 
----
-
-## Tech Stack
-
-| Layer | Tech |
-|-------|------|
-| Frontend | Pure HTML/CSS/JS — zero frameworks |
-| AI | Anthropic Claude (claude-opus-4-5) |
-| API calls | Direct browser → Anthropic API |
-| Storage | localStorage (nothing leaves your machine) |
-| Hosting | Vercel (static) |
-
-No Node.js, no Python, no build step. Open `index.html` and it works.
-
----
-
-## Question Categories
-
-| Category | Questions | Focus |
-|----------|-----------|-------|
-| **Product Sense** | 5 | Diagnosis, design, trade-off decisions |
-| **Technical / AI** | 5 | ML concepts, engineering partnership, AI product quality |
-| **Behavioral** | 5 | Leadership, influence, handling failure |
-| **Strategy & Metrics** | 5 | North star metrics, ROI, prioritization |
-
----
-
-## Privacy
-
-- Your background and answers are stored only in **your browser's localStorage**
-- API calls go directly from your browser to Anthropic — nothing passes through any server
-- The Anthropic API key is stored in localStorage — treat it like a password
-
----
-
-## Contributing
-
-PRs welcome. Ideas for improvement:
-
-- [ ] Export session as PDF practice report
-- [ ] Timer mode (simulate real interview pressure)
-- [ ] Spaced repetition for weak questions
-- [ ] OpenAI API support as alternative
-- [ ] Mobile-friendly layout improvements
-
-```bash
-git clone https://github.com/pagidik/pm-interview-coach.git
-cd pm-interview-coach
-# edit index.html
-# open in browser to test
-# submit PR
+```sh
+node --test tests/practice.test.cjs
+python -m unittest discover -s tests
 ```
 
----
+The optional browser checks use synthetic microphone input, a temporary profile and simulated API responses.
 
-## License
+```sh
+npm install --no-save --package-lock=false playwright@1.57.0
+npx playwright install chromium
+node tests/browser.cjs
+```
 
-MIT © Kishore Reddy Pagidi 2026
+Set `COACH_CHANNEL=chrome` to use an installed Chrome browser instead of the bundled Chromium browser.
 
-Built overnight with ❤️ and Claude.
+[MIT license](LICENSE)

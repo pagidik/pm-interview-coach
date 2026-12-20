@@ -3,310 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI PM Interview Coach</title>
-<style>
-:root {
-  --bg: #0d0f14;
-  --surface: #161b22;
-  --surface2: #1e2530;
-  --surface3: #252d3a;
-  --border: #30363d;
-  --accent: #58a6ff;
-  --accent2: #7c3aed;
-  --green: #3fb950;
-  --yellow: #d29922;
-  --red: #f85149;
-  --orange: #e3771a;
-  --text: #e6edf3;
-  --text2: #8b949e;
-  --radius: 10px;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  font-size: 15px;
-  line-height: 1.6;
-  min-height: 100vh;
-}
-
-/* ── HEADER ── */
-.header {
-  background: linear-gradient(135deg, #1a1f2e 0%, #0d1117 100%);
-  border-bottom: 1px solid var(--border);
-  padding: 14px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: sticky;
-  top: 0;
-  z-index: 200;
-}
-.header-brand { display: flex; align-items: center; gap: 12px; }
-.header-brand h1 {
-  font-size: 1.1rem;
-  font-weight: 700;
-  background: linear-gradient(90deg, var(--accent), var(--accent2));
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-}
-.header-brand p { font-size: 0.75rem; color: var(--text2); margin-top: 1px; }
-.header-actions { display: flex; gap: 10px; align-items: center; }
-.btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 500;
-  cursor: pointer; border: none; transition: all .15s;
-}
-.btn-primary { background: var(--accent); color: #0d0f14; }
-.btn-primary:hover { background: #79c0ff; }
-.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
-.btn-ghost:hover { background: var(--surface2); color: var(--text); }
-.btn-green { background: var(--green); color: #0d0f14; }
-.btn-green:hover { opacity: .9; }
-.key-badge {
-  font-size: 12px; padding: 4px 10px; border-radius: 20px;
-  background: var(--surface2); border: 1px solid var(--border);
-  color: var(--text2); cursor: pointer;
-}
-.key-badge.set { border-color: var(--green); color: var(--green); }
-
-/* ── LAYOUT ── */
-.app-body { display: flex; height: calc(100vh - 57px); }
-
-/* ── SIDEBAR ── */
-.sidebar {
-  width: 280px; flex-shrink: 0;
-  background: var(--surface);
-  border-right: 1px solid var(--border);
-  overflow-y: auto;
-  display: flex; flex-direction: column;
-}
-.sidebar-section { padding: 16px 16px 0; }
-.sidebar-section + .sidebar-section { padding-top: 8px; }
-.sidebar-label {
-  font-size: 10px; font-weight: 600; letter-spacing: .08em;
-  text-transform: uppercase; color: var(--text2); margin-bottom: 8px;
-}
-.progress-bar-wrap {
-  background: var(--surface2); border-radius: 4px; height: 6px; margin-bottom: 12px; overflow: hidden;
-}
-.progress-bar-fill {
-  height: 100%; border-radius: 4px;
-  background: linear-gradient(90deg, var(--accent), var(--accent2));
-  transition: width .4s ease;
-}
-.progress-label { font-size: 12px; color: var(--text2); margin-bottom: 8px; }
-
-.cat-btn {
-  display: flex; align-items: center; justify-content: space-between;
-  width: 100%; padding: 9px 12px; border-radius: 7px;
-  background: transparent; border: none; cursor: pointer;
-  color: var(--text2); font-size: 13px; text-align: left;
-  transition: all .15s; margin-bottom: 2px;
-}
-.cat-btn:hover { background: var(--surface2); color: var(--text); }
-.cat-btn.active { background: var(--surface3); color: var(--accent); }
-.cat-badge {
-  font-size: 11px; padding: 2px 7px; border-radius: 10px;
-  background: var(--surface2); color: var(--text2);
-}
-.cat-btn.active .cat-badge { background: rgba(88,166,255,.15); color: var(--accent); }
-
-.sidebar-divider { height: 1px; background: var(--border); margin: 12px 0; }
-.custom-gen-btn {
-  display: flex; align-items: center; gap: 8px;
-  width: 100%; padding: 9px 12px; border-radius: 7px;
-  background: transparent; border: none; cursor: pointer;
-  color: var(--text2); font-size: 13px; text-align: left;
-  transition: all .15s;
-}
-.custom-gen-btn:hover { background: var(--surface2); color: var(--text); }
-.custom-gen-btn.active { background: rgba(124,58,237,.12); color: var(--accent2); }
-
-/* ── MAIN ── */
-.main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
-
-/* SETUP BANNER */
-.setup-banner {
-  margin: 20px 24px; padding: 16px 20px;
-  background: linear-gradient(135deg, rgba(88,166,255,.08), rgba(124,58,237,.08));
-  border: 1px solid rgba(88,166,255,.3); border-radius: var(--radius);
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-}
-.setup-banner.hidden { display: none; }
-.setup-banner-text p { font-size: 13px; color: var(--text2); margin-top: 3px; }
-.setup-banner-text strong { color: var(--text); }
-
-/* QUESTION LIST VIEW */
-.question-list { padding: 0 24px 24px; }
-.cat-header { padding: 20px 0 12px; display: flex; align-items: baseline; gap: 12px; }
-.cat-header h2 { font-size: 1.1rem; font-weight: 600; }
-.cat-header span { font-size: 13px; color: var(--text2); }
-
-.q-card {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); margin-bottom: 12px;
-  cursor: pointer; transition: border-color .15s, box-shadow .15s;
-  overflow: hidden;
-}
-.q-card:hover { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(88,166,255,.2); }
-.q-card.done { border-color: rgba(63,185,80,.4); }
-.q-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(88,166,255,.3); }
-
-.q-card-header {
-  display: flex; align-items: flex-start; gap: 12px;
-  padding: 14px 16px;
-}
-.q-num {
-  min-width: 26px; height: 26px; border-radius: 50%;
-  background: var(--surface2); color: var(--text2);
-  font-size: 12px; font-weight: 600;
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0; margin-top: 1px;
-}
-.q-card.done .q-num { background: rgba(63,185,80,.2); color: var(--green); }
-.q-text { font-size: 14px; line-height: 1.5; flex: 1; }
-.q-hint { font-size: 12px; color: var(--text2); font-style: italic; margin-top: 4px; }
-.q-check {
-  width: 18px; height: 18px; border-radius: 50%;
-  border: 2px solid var(--border); flex-shrink: 0; margin-top: 4px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 10px;
-}
-.q-card.done .q-check { background: var(--green); border-color: var(--green); color: #000; }
-
-/* ANSWER PANEL */
-.answer-panel {
-  border-top: 1px solid var(--border);
-  padding: 14px 16px; background: var(--surface2);
-  display: none;
-}
-.q-card.active .answer-panel { display: block; }
-.answer-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
-.answer-input {
-  width: 100%; background: var(--bg); border: 1px solid var(--border);
-  border-radius: 7px; padding: 10px 12px; color: var(--text);
-  font-size: 14px; line-height: 1.6; resize: vertical; min-height: 100px;
-  font-family: inherit;
-}
-.answer-input:focus { outline: none; border-color: var(--accent); }
-.answer-actions { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
-.answer-actions .tip { font-size: 12px; color: var(--text2); margin-left: auto; }
-
-/* FEEDBACK */
-.feedback-box {
-  margin-top: 14px; padding: 14px 16px;
-  background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
-  font-size: 13.5px; line-height: 1.7; display: none;
-}
-.feedback-box.visible { display: block; }
-.feedback-box .score { font-size: 16px; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
-.feedback-box strong { color: var(--text); }
-.feedback-box .section-head { font-weight: 600; color: var(--accent); margin-top: 12px; margin-bottom: 4px; display: block; }
-.feedback-box .ok { color: var(--green); }
-.feedback-box .warn { color: var(--yellow); }
-.feedback-loading { display: flex; align-items: center; gap: 8px; color: var(--text2); font-size: 13px; }
-.dot-spin { display: inline-flex; gap: 3px; }
-.dot-spin span {
-  width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
-  animation: ds .8s ease-in-out infinite;
-}
-.dot-spin span:nth-child(2) { animation-delay: .15s; }
-.dot-spin span:nth-child(3) { animation-delay: .3s; }
-@keyframes ds { 0%,80%,100%{opacity:.2} 40%{opacity:1} }
-
-/* CUSTOM GENERATOR VIEW */
-.gen-view { padding: 24px; display: none; }
-.gen-view.active { display: block; }
-.gen-header { margin-bottom: 20px; }
-.gen-header h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 4px; }
-.gen-header p { font-size: 13px; color: var(--text2); }
-.gen-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-.form-group label { font-size: 12px; color: var(--text2); display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: .04em; }
-.form-input {
-  width: 100%; background: var(--surface); border: 1px solid var(--border);
-  border-radius: 7px; padding: 9px 12px; color: var(--text);
-  font-size: 13px; font-family: inherit;
-}
-.form-input:focus { outline: none; border-color: var(--accent); }
-.gen-select {
-  width: 100%; background: var(--surface); border: 1px solid var(--border);
-  border-radius: 7px; padding: 9px 12px; color: var(--text);
-  font-size: 13px; font-family: inherit; cursor: pointer;
-}
-.gen-results { margin-top: 20px; }
-.gen-q-item {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px;
-}
-.gen-q-label { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
-.gen-q-text { font-size: 14px; line-height: 1.5; }
-.gen-q-text.loading { color: var(--text2); font-style: italic; }
-.gen-q-text.error { color: var(--red); }
-
-/* MODAL */
-.modal-overlay {
-  position: fixed; inset: 0; background: rgba(0,0,0,.7);
-  z-index: 500; display: none; align-items: center; justify-content: center;
-}
-.modal-overlay.open { display: flex; }
-.modal {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 14px; padding: 28px; width: 540px; max-width: 95vw;
-  max-height: 90vh; overflow-y: auto;
-}
-.modal h2 { font-size: 1.1rem; margin-bottom: 4px; }
-.modal .sub { font-size: 13px; color: var(--text2); margin-bottom: 20px; }
-.form-group { margin-bottom: 16px; }
-.modal textarea {
-  width: 100%; background: var(--bg); border: 1px solid var(--border);
-  border-radius: 7px; padding: 10px 12px; color: var(--text);
-  font-size: 13px; font-family: inherit; resize: vertical; min-height: 140px; line-height: 1.5;
-}
-.modal textarea:focus, .modal input:focus { outline: none; border-color: var(--accent); }
-.modal input[type=password], .modal input[type=text] {
-  width: 100%; background: var(--bg); border: 1px solid var(--border);
-  border-radius: 7px; padding: 9px 12px; color: var(--text);
-  font-size: 13px; font-family: inherit;
-}
-.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
-.modal-note { font-size: 11px; color: var(--text2); margin-top: 8px; }
-.modal-note a { color: var(--accent); text-decoration: none; }
-
-/* EMPTY STATE */
-.empty-state {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 60px 24px; text-align: center; color: var(--text2);
-  flex: 1;
-}
-.empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; }
-.empty-state h3 { font-size: 1rem; color: var(--text); margin-bottom: 6px; }
-.empty-state p { font-size: 13px; max-width: 340px; }
-
-/* SCROLLBAR */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-
-/* RESPONSIVE */
-@media (max-width: 640px) {
-  .sidebar { width: 220px; }
-  .gen-form { grid-template-columns: 1fr; }
-}
-</style>
+<title>Question bank · PM Interview Coach</title>
+<script src="questions.js"></script>
+<script src="practice-core.js"></script>
+<link rel="stylesheet" href="bank.css">
 </head>
 <body>
 
 <!-- HEADER -->
 <header class="header">
   <div class="header-brand">
+    <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="11" fill="currentColor"/>
+        <path d="M8 17v3m5-8v13m5-18v22m5-16v11m5-7v3" fill="none" stroke="#cef692" stroke-width="2.8" stroke-linecap="round"/>
+      </svg>
     <div>
-      <h1>🎯 AI PM Interview Coach</h1>
-      <p>20 curated questions · AI feedback · Custom question generator</p>
+      <h1>PM Interview Coach</h1>
+      <p>Question bank</p>
     </div>
   </div>
   <div class="header-actions">
-    <span class="key-badge" id="keyBadge" onclick="openSetup()">⚙ Setup</span>
+    <button type="button" class="key-badge" id="keyBadge" onclick="openSetup()">AI settings</button>
   </div>
 </header>
 
@@ -314,9 +31,9 @@ body {
 <div class="app-body">
 
   <!-- SIDEBAR -->
-  <nav class="sidebar">
+  <nav class="sidebar" aria-label="Question categories">
     <div class="sidebar-section">
-      <div class="sidebar-label">Progress</div>
+      <div class="sidebar-label">Written practice</div>
       <div class="progress-label" id="progressLabel">0 / 20 practiced</div>
       <div class="progress-bar-wrap">
         <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
@@ -352,7 +69,7 @@ body {
     <div class="sidebar-section" style="padding-bottom: 16px;">
       <div class="sidebar-label">Tools</div>
       <button class="custom-gen-btn" onclick="selectCategory('generate')" id="cat-generate">
-        ✨ Custom Question Generator
+        Custom questions
       </button>
     </div>
   </nav>
@@ -360,14 +77,16 @@ body {
   <!-- MAIN -->
   <main class="main" id="mainArea">
 
-    <!-- Setup banner -->
-    <div class="setup-banner" id="setupBanner">
+    <div id="storageMessage" role="status" hidden>Storage is unavailable. Keep a copy of your notes before closing this tab.</div>
+    <section class="setup-banner" id="setupBanner" aria-labelledby="practiceHeading">
       <div class="setup-banner-text">
-        <strong>Set up your profile first</strong>
-        <p>Paste your background so AI feedback is personalized to your experience.</p>
+        <span class="kicker">Interview rehearsal</span>
+        <h2 id="practiceHeading">Practice out loud.</h2>
+        <p>Take a timed question and a follow-up. Record if you like, then review your answer privately. No API key needed.</p>
+        <p class="practice-count" id="rehearsalCount" hidden></p>
       </div>
-      <button class="btn btn-primary" onclick="openSetup()">Set Up →</button>
-    </div>
+      <a class="try" id="startRehearsal" href="practice.html"><span id="actionLabel">Start rehearsal</span> <span aria-hidden="true">↗</span></a>
+    </section>
 
     <!-- Question list (shown by default) -->
     <div class="question-list" id="questionList"></div>
@@ -375,20 +94,20 @@ body {
     <!-- Custom generator view -->
     <div class="gen-view" id="genView">
       <div class="gen-header">
-        <h2>✨ Custom Question Generator</h2>
-        <p>Enter a target company and role — get 3 AI-crafted questions tailored to your background.</p>
+        <h2>Generate questions</h2>
+        <p>Send a company, role, category and optional background to Anthropic for three practice questions.</p>
       </div>
       <div class="gen-form">
         <div class="form-group">
-          <label>Target Company</label>
+          <label for="genCompany">Target Company</label>
           <input type="text" class="form-input" id="genCompany" placeholder="e.g. Figma, Scale AI, Notion…">
         </div>
         <div class="form-group">
-          <label>Role</label>
+          <label for="genRole">Role</label>
           <input type="text" class="form-input" id="genRole" placeholder="e.g. Senior AI PM, Group PM…">
         </div>
         <div class="form-group">
-          <label>Category</label>
+          <label for="genCategory">Category</label>
           <select class="gen-select" id="genCategory">
             <option value="Product Sense">Product Sense</option>
             <option value="Technical / AI">Technical / AI</option>
@@ -407,26 +126,31 @@ body {
 </div>
 
 <!-- SETUP MODAL -->
-<div class="modal-overlay" id="setupModal">
+<div class="modal-overlay" id="setupModal" role="dialog" aria-modal="true" aria-label="Optional AI settings">
   <div class="modal">
-    <h2>⚙ Setup</h2>
-    <p class="sub">Your background is used to personalize AI feedback. Everything stays local.</p>
+    <h2>Optional AI settings</h2>
+    <p class="sub">Written feedback and question generation send your input and background to Anthropic. Rehearsal works offline.</p>
 
     <div class="form-group">
-      <label style="font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px;">Your Background (2–5 sentences)</label>
-      <textarea id="userBg" placeholder="e.g. I'm a Senior PM at Figma with 5 years in design tools. Previously built ML platform at Stripe. I have a CS background and led a team of 8 across 3 product lines. Currently interviewing for AI PM roles at top-tier companies."></textarea>
-      <p class="modal-note">The richer the context, the better the feedback. Include your company, past experience, and target roles.</p>
+      <label for="userBg">Your Background (2–5 sentences)</label>
+      <textarea id="userBg" placeholder="I work on a fictional bookstore app and want to practice product strategy."></textarea>
+      <p class="modal-note">This browser saves your background and written answers. Use fictional examples and leave out confidential information.</p>
     </div>
 
     <div class="form-group">
-      <label style="font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px;">Anthropic API Key</label>
-      <input type="password" id="apiKeyInput" placeholder="sk-ant-api03-…">
-      <p class="modal-note">Used only in your browser. Never sent to any server. Get one at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>.</p>
+      <label for="apiKeyInput">Anthropic API Key</label>
+      <input type="password" id="apiKeyInput" autocomplete="off" placeholder="sk-ant-api03-…">
+      <p class="modal-note">Your key authenticates requests to Anthropic. Saving keeps the key in this tab only and removes any previously saved key from browser storage. Get a key at <a href="https://console.anthropic.com" target="_blank" rel="noreferrer">console.anthropic.com</a>.</p>
     </div>
 
+    <div class="form-group">
+      <label for="modelInput">Optional Claude model ID</label>
+      <input id="modelInput" type="text" spellcheck="false" placeholder="claude-opus-4-5" maxlength="100">
+      <p class="modal-note">Choose a model supported by your Anthropic account. Each AI request can incur charges.</p>
+    </div>
     <div class="modal-actions">
       <button class="btn btn-ghost" onclick="closeSetup()">Cancel</button>
-      <button class="btn btn-primary" onclick="saveSetup()">Save & Start</button>
+      <button class="btn btn-primary" onclick="saveSetup()">Save settings</button>
     </div>
   </div>
 </div>
@@ -436,6 +160,7 @@ body {
 const STORAGE_KEY = 'pmcoach_v2';
 let state = {
   apiKey: '',
+  model: '',
   background: '',
   done: {},       // questionId -> true
   answers: {},    // questionId -> string
@@ -443,131 +168,46 @@ let state = {
   activeQuestion: null
 };
 
+// Existing users can still use an older saved key until they update settings.
+let legacyKey = '';
 function loadState() {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) Object.assign(state, JSON.parse(saved));
-  } catch(e) {}
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved || typeof saved !== 'object') return;
+    if (typeof saved.apiKey === 'string') legacyKey = state.apiKey = saved.apiKey;
+    if (typeof saved.model === 'string') state.model = saved.model;
+    if (typeof saved.background === 'string') state.background = saved.background;
+    if (saved.done && typeof saved.done === 'object') state.done = saved.done;
+    if (saved.answers && typeof saved.answers === 'object') state.answers = saved.answers;
+    if (['all','product','technical','behavioral','strategy','generate'].includes(saved.category)) state.category = saved.category;
+    if (QUESTIONS.some(q => q.id === saved.activeQuestion)) state.activeQuestion = saved.activeQuestion;
+  } catch { document.getElementById('storageMessage').hidden = false; }
 }
 
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    const { apiKey, ...saved } = state;
+    if (legacyKey) saved.apiKey = legacyKey;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  } catch { document.getElementById('storageMessage').hidden = false; }
+}
+
+function htmlText(value) {
+  const span = document.createElement('span');
+  span.textContent = String(value);
+  return span.innerHTML;
 }
 
 // ── QUESTION BANK ──
-const QUESTIONS = [
-  // Product Sense (5)
-  {
-    id: 'ps1', cat: 'product', catLabel: 'Product Sense',
-    question: "Your company just shipped an AI feature that 70% of users ignore after the first week. Walk me through how you diagnose the problem and what you do next.",
-    hint: "Structure: user research → funnel analysis → hypothesis tree → prioritized fixes."
-  },
-  {
-    id: 'ps2', cat: 'product', catLabel: 'Product Sense',
-    question: "Design an AI feature for a product used by people who aren't AI-savvy. How do you make AI feel like natural part of their existing workflow, not a separate tool?",
-    hint: "Think about meeting users where they are vs. teaching them a new paradigm."
-  },
-  {
-    id: 'ps3', cat: 'product', catLabel: 'Product Sense',
-    question: "You have $500K and 6 months. Build an AI-powered B2B product for an industry you know well. What do you build and why?",
-    hint: "Be specific about the industry and pain point. Show you understand the buyer vs. user distinction."
-  },
-  {
-    id: 'ps4', cat: 'product', catLabel: 'Product Sense',
-    question: "Pick any enterprise SaaS product and redesign its onboarding for 2026, assuming most new users grew up with AI tools and have zero patience for manuals.",
-    hint: "Consider AI-native UX patterns vs. traditional onboarding flows."
-  },
-  {
-    id: 'ps5', cat: 'product', catLabel: 'Product Sense',
-    question: "A competitor just launched a feature that your users are asking for. Should you build it, buy it, or partner? Walk through your decision framework.",
-    hint: "Think about build vs buy vs partner, differentiation, resource cost, and timeline."
-  },
-
-  // Technical / AI (5)
-  {
-    id: 'ta1', cat: 'technical', catLabel: 'Technical / AI',
-    question: "What's the difference between RAG, fine-tuning, and prompt engineering as AI product strategies? When would you choose each?",
-    hint: "Go beyond definitions — translate these into product tradeoffs: cost, latency, accuracy, maintenance."
-  },
-  {
-    id: 'ta2', cat: 'technical', catLabel: 'Technical / AI',
-    question: "Your AI feature has 94% accuracy in testing. A stakeholder says 'let's ship it.' What questions do you ask before saying yes?",
-    hint: "Think about failure modes, edge cases, real-world distribution shift, and the cost of errors."
-  },
-  {
-    id: 'ta3', cat: 'technical', catLabel: 'Technical / AI',
-    question: "How do you define and measure 'quality' for a generative AI feature? Give a concrete example from a product you've worked on.",
-    hint: "Automated metrics vs. human eval vs. business metrics — where does each fall short?"
-  },
-  {
-    id: 'ta4', cat: 'technical', catLabel: 'Technical / AI',
-    question: "Explain a key ML concept (your choice) to a non-technical stakeholder who controls your budget. What's your approach?",
-    hint: "Pick one you genuinely understand deeply. Show how you translate jargon into business value."
-  },
-  {
-    id: 'ta5', cat: 'technical', catLabel: 'Technical / AI',
-    question: "A PM-engineering disagreement: your team says an ML model needs 3 more months of training data. You're under pressure to ship. How do you resolve it?",
-    hint: "What data do you need to make the call? Who do you involve? What's the risk framework?"
-  },
-
-  // Behavioral (5)
-  {
-    id: 'bl1', cat: 'behavioral', catLabel: 'Behavioral',
-    question: "Tell me about a time you influenced a major product decision without direct authority. How did you do it and what was the outcome?",
-    hint: "STAR format. Be specific about who you needed to influence and what levers you used."
-  },
-  {
-    id: 'bl2', cat: 'behavioral', catLabel: 'Behavioral',
-    question: "Give me an example of a product bet you made that didn't work out. What happened, and what did you change afterward?",
-    hint: "Show ownership, not blame-shifting. The lesson is more important than the failure itself."
-  },
-  {
-    id: 'bl3', cat: 'behavioral', catLabel: 'Behavioral',
-    question: "Describe a time you had to kill a feature you personally loved. How did you make the call and communicate it to the team?",
-    hint: "Show data-driven thinking over personal attachment. How did you protect team morale?"
-  },
-  {
-    id: 'bl4', cat: 'behavioral', catLabel: 'Behavioral',
-    question: "Tell me about the most technically complex project you've shipped as a PM. What did you have to learn to be effective, and how did you learn it?",
-    hint: "This is about intellectual curiosity and ability to get up to speed fast. Be specific."
-  },
-  {
-    id: 'bl5', cat: 'behavioral', catLabel: 'Behavioral',
-    question: "Describe a time you had to manage up — when your manager or leadership was pushing a direction you thought was wrong. What did you do?",
-    hint: "Show that you can push back with data and respect. Did you change their mind or disagree-and-commit?"
-  },
-
-  // Strategy & Metrics (5)
-  {
-    id: 'sm1', cat: 'strategy', catLabel: 'Strategy & Metrics',
-    question: "Define the North Star metric for an AI product you've worked on. Why this metric, and what are its failure modes?",
-    hint: "A good NSM reflects long-term value. What gaming risks does it have? What does it miss?"
-  },
-  {
-    id: 'sm2', cat: 'strategy', catLabel: 'Strategy & Metrics',
-    question: "How would you evaluate whether your team should build a new AI capability in-house vs. use a third-party API (e.g., OpenAI, Anthropic)?",
-    hint: "Data privacy, cost at scale, vendor lock-in, differentiation, time to market — how do you weigh these?"
-  },
-  {
-    id: 'sm3', cat: 'strategy', catLabel: 'Strategy & Metrics',
-    question: "You need to present the ROI of your AI roadmap to the CFO next week. What's your framework and what data do you gather?",
-    hint: "Tie to revenue (expansion, retention, new users), cost savings, and competitive moat."
-  },
-  {
-    id: 'sm4', cat: 'strategy', catLabel: 'Strategy & Metrics',
-    question: "Your AI feature shows strong engagement in week 1 but drops 60% by week 4. Walk through your investigation plan.",
-    hint: "Cohort analysis, funnel drop-off, qualitative research — structure your approach."
-  },
-  {
-    id: 'sm5', cat: 'strategy', catLabel: 'Strategy & Metrics',
-    question: "How do you prioritize a roadmap when you have 10 strong ideas and resources for 3? Walk through your framework with a concrete example.",
-    hint: "Show a real framework (RICE, ICE, opportunity scoring). Then show how you handle stakeholder disagreement on priorities."
-  }
-];
+// questions.js is shared with the offline rehearsal.
 
 // ── INIT ──
 loadState();
 renderAll();
+window.addEventListener('pageshow', updateSetupBanner);
+window.addEventListener('storage', event => {
+  if (event.key === Practice.key) updateSetupBanner();
+});
 
 function renderAll() {
   updateKeyBadge();
@@ -579,16 +219,22 @@ function renderAll() {
 // ── SETUP MODAL ──
 function openSetup() {
   document.getElementById('userBg').value = state.background;
+  document.getElementById('modelInput').value = state.model;
   document.getElementById('apiKeyInput').value = state.apiKey;
   document.getElementById('setupModal').classList.add('open');
+  document.getElementById('userBg').focus();
 }
 function closeSetup() {
   document.getElementById('setupModal').classList.remove('open');
+  document.getElementById('apiKeyInput').value = '';
+  document.getElementById('keyBadge').focus();
 }
 function saveSetup() {
   const bg = document.getElementById('userBg').value.trim();
   const key = document.getElementById('apiKeyInput').value.trim();
   state.background = bg;
+  state.model = document.getElementById('modelInput').value.trim();
+  legacyKey = '';
   state.apiKey = key;
   saveState();
   closeSetup();
@@ -598,28 +244,46 @@ function saveSetup() {
 
 function updateKeyBadge() {
   const badge = document.getElementById('keyBadge');
-  if (state.apiKey && state.background) {
-    badge.textContent = '✓ Ready';
+  if (state.apiKey) {
+    badge.textContent = legacyKey ? 'AI settings · saved key' : 'AI settings · key in tab';
     badge.className = 'key-badge set';
   } else {
-    badge.textContent = '⚙ Setup';
+    badge.textContent = 'AI settings';
     badge.className = 'key-badge';
   }
 }
 
 function updateSetupBanner() {
-  const banner = document.getElementById('setupBanner');
-  if (state.apiKey && state.background) {
-    banner.classList.add('hidden');
-  } else {
-    banner.classList.remove('hidden');
-  }
+  document.getElementById('setupBanner').hidden = state.category === 'generate';
+  const pool = state.category === 'all' ? QUESTIONS : QUESTIONS.filter(q => q.cat === state.category);
+  const count = document.getElementById('rehearsalCount');
+  const start = document.getElementById('startRehearsal');
+  count.hidden = true;
+  start.href = 'practice.html' + (pool.length && state.category !== 'all' ? '?q=' + pool[0].id : '');
+  document.getElementById('actionLabel').textContent = 'Start rehearsal';
+  try {
+    const history = Practice.parse(localStorage.getItem(Practice.key), QUESTIONS);
+    const queue = Practice.queue(pool, history, Date.now());
+    const tried = queue.filter(item => item.previous).length;
+    const due = queue.filter(item => item.group === 'due').length;
+    if (tried) {
+      count.textContent = tried + ' of ' + pool.length + ' rehearsed · ' + due + ' due for review';
+      count.hidden = false;
+      start.href = 'practice.html?q=' + queue[0].question.id;
+      document.getElementById('actionLabel').textContent = due ? 'Review next' : 'Keep practicing';
+    }
+  } catch { /* The rehearsal screen handles unavailable or malformed history. */ }
+  document.querySelectorAll('.cat-btn, .custom-gen-btn').forEach(el => {
+    const active = el.id === 'cat-' + state.category;
+    el.classList.toggle('active', active);
+    el.setAttribute('aria-pressed', String(active));
+  });
 }
 
 // ── PROGRESS ──
 function updateProgress() {
   const total = QUESTIONS.length;
-  const done = Object.keys(state.done).filter(k => state.done[k]).length;
+  const done = QUESTIONS.filter(q => state.done[q.id]).length;
   const pct = Math.round((done / total) * 100);
   document.getElementById('progressLabel').textContent = `${done} / ${total} practiced`;
   document.getElementById('progressBar').style.width = pct + '%';
@@ -631,17 +295,9 @@ function selectCategory(cat) {
   state.activeQuestion = null;
   saveState();
 
-  // Update nav active states
-  ['all','product','technical','behavioral','strategy','generate'].forEach(c => {
-    const el = document.getElementById('cat-' + c);
-    if (el) {
-      el.classList.toggle('active', c === cat);
-      if (c !== 'generate') el.classList.toggle('cat-btn', true);
-      else el.classList.toggle('custom-gen-btn', true);
-    }
-  });
-
+  updateSetupBanner();
   renderView();
+  document.getElementById('mainArea').scrollTop = 0;
 }
 
 // ── MAIN VIEW RENDER ──
@@ -700,23 +356,24 @@ function renderView() {
 function renderQuestionCard(q, num) {
   const isDone = state.done[q.id];
   return `
-    <div class="q-card ${isDone ? 'done' : ''}" id="qcard-${q.id}" onclick="toggleQuestion('${q.id}')">
-      <div class="q-card-header">
-        <div class="q-num">${isDone ? '✓' : num}</div>
-        <div style="flex:1">
-          <div class="q-text">${q.question}</div>
-          <div class="q-hint">💡 ${q.hint}</div>
-        </div>
-        <div class="q-check">${isDone ? '✓' : ''}</div>
-      </div>
+    <div class="q-card ${isDone ? 'done' : ''}" id="qcard-${q.id}">
+      <button type="button" class="q-card-header" id="toggle-${q.id}" onclick="toggleQuestion('${q.id}')" aria-expanded="${state.activeQuestion === q.id}" aria-controls="panel-${q.id}">
+        <span class="q-num">${isDone ? '✓' : num}</span>
+        <span class="q-text">${htmlText(q.question)}</span>
+        <span class="q-check" aria-hidden="true">${isDone ? '✓' : ''}</span>
+      </button>
       <div class="answer-panel" id="panel-${q.id}">
-        <div class="answer-label">Your Answer</div>
-        <textarea class="answer-input" id="ans-${q.id}" placeholder="Type your answer here… aim for 2–4 minutes spoken." oninput="saveAnswer('${q.id}', this.value)">${state.answers[q.id] || ''}</textarea>
-        <div class="answer-actions">
-          <button class="btn btn-primary" onclick="getFeedback(event, '${q.id}')">Get AI Feedback →</button>
-          <button class="btn btn-ghost" onclick="markDone(event, '${q.id}')">✓ Mark Practiced</button>
-          <span class="tip">No key? <a href="#" onclick="openSetup();return false;" style="color:var(--accent)">Set up API key</a></span>
+        <div class="answer-top">
+          <label class="answer-label" for="ans-${q.id}">Written answer</label>
+          <a class="rehearse" href="practice.html?q=${q.id}">Rehearse this question ↗</a>
         </div>
+        <p class="q-hint">${htmlText(q.hint)}</p>
+        <textarea class="answer-input" id="ans-${q.id}" placeholder="Write a practice answer using a public or fictional example…" oninput="saveAnswer('${q.id}', this.value)">${htmlText(state.answers[q.id] || '')}</textarea>
+        <div class="answer-actions">
+          <button class="btn btn-primary" id="mark-${q.id}" onclick="markDone(event, '${q.id}')">${isDone ? 'Undo practiced' : 'Mark practiced'}</button>
+          <button class="btn btn-ghost" onclick="getFeedback(event, '${q.id}')">Get AI feedback</button>
+        </div>
+        <p class="tip">Drafts stay in this browser. AI feedback sends this answer, prompt and background to Anthropic.</p>
         <div class="feedback-box" id="fb-${q.id}"></div>
       </div>
     </div>
@@ -733,7 +390,10 @@ function toggleQuestion(id) {
   saveState();
 
   // Update classes
-  document.querySelectorAll('.q-card').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.q-card').forEach(el => {
+    el.classList.remove('active');
+    el.querySelector('.q-card-header').setAttribute('aria-expanded', String(el.id === 'qcard-' + state.activeQuestion));
+  });
   if (state.activeQuestion) {
     const card = document.getElementById('qcard-' + state.activeQuestion);
     if (card) card.classList.add('active');
@@ -751,23 +411,14 @@ function markDone(e, id) {
   saveState();
   updateProgress();
   renderView();
-  // Re-open the card
-  state.activeQuestion = id;
-  const card = document.getElementById('qcard-' + id);
-  if (card) {
-    card.classList.add('active');
-    if (state.answers[id]) {
-      const ta = card.querySelector('.answer-input');
-      if (ta) ta.value = state.answers[id];
-    }
-  }
+  document.getElementById('mark-' + id)?.focus({ preventScroll: true });
 }
 
 async function getFeedback(e, id) {
   e.stopPropagation();
 
   if (!state.apiKey) {
-    alert('Please add your Anthropic API key in Setup first.');
+    alert('Add your Anthropic key in AI settings to use this feature.');
     openSetup();
     return;
   }
@@ -822,7 +473,7 @@ Keep it punchy and direct. Skip the fluff.`;
         'anthropic-dangerous-direct-browser-access': 'true'
       },
       body: JSON.stringify({
-        model: 'claude-opus-4-5',
+        model: state.model || 'claude-opus-4-5',
         max_tokens: 800,
         system: systemPrompt,
         messages: [{ role: 'user', content: userPrompt }]
@@ -833,7 +484,7 @@ Keep it punchy and direct. Skip the fluff.`;
 
     if (!res.ok) {
       const msg = data.error?.message || data.error?.type || 'API error';
-      fbEl.innerHTML = `<div style="color:var(--red)">⚠ ${msg}</div>`;
+      fbEl.innerHTML = `<div style="color:var(--red)">⚠ ${htmlText(msg)}</div>`;
       return;
     }
 
@@ -848,17 +499,19 @@ Keep it punchy and direct. Skip the fluff.`;
     if (card) card.classList.add('done');
     const num = card?.querySelector('.q-num');
     if (num) num.textContent = '✓';
+    const mark = card?.querySelector('#mark-' + id);
+    if (mark) mark.textContent = 'Undo practiced';
     const check = card?.querySelector('.q-check');
-    if (check) { check.textContent = '✓'; check.style.background = 'var(--green)'; check.style.borderColor = 'var(--green)'; }
+    if (check) check.textContent = '✓';
 
   } catch (err) {
-    fbEl.innerHTML = `<div style="color:var(--red)">⚠ ${err.message}</div>`;
+    fbEl.innerHTML = `<div style="color:var(--red)">⚠ ${htmlText(err.message)}</div>`;
   }
 }
 
 function renderFeedbackMarkdown(text) {
   // Simple markdown rendering
-  return text
+  return htmlText(text)
     .replace(/\*\*Score:\s*([^*]+)\*\*/g, '<div class="score">Score: $1</div>')
     .replace(/\*\*([^*]+):\*\*/g, '<span class="section-head">$1:</span>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
@@ -873,7 +526,7 @@ let genInProgress = false;
 async function generateQuestions() {
   if (genInProgress) return;
   if (!state.apiKey) {
-    alert('Please add your Anthropic API key in Setup first.');
+    alert('Add your Anthropic key in AI settings to use this feature.');
     openSetup();
     return;
   }
@@ -885,7 +538,7 @@ async function generateQuestions() {
   genInProgress = true;
   const resultsEl = document.getElementById('genResults');
   resultsEl.innerHTML = `
-    <div class="gen-q-item"><div class="gen-q-label">Generating…</div><div class="gen-q-text loading">Crafting 3 questions for ${role} at ${company}…</div></div>
+    <div class="gen-q-item"><div class="gen-q-label">Generating…</div><div class="gen-q-text loading">Crafting 3 questions for ${htmlText(role)} at ${htmlText(company)}…</div></div>
   `;
 
   const systemPrompt = `You are an expert PM interview coach. ${state.background ? `Candidate background: ${state.background}` : ''} Generate tough, specific interview questions that test deep PM thinking.`;
@@ -912,7 +565,7 @@ Return ONLY a JSON array of 3 strings, each string being one question. No explan
         'anthropic-dangerous-direct-browser-access': 'true'
       },
       body: JSON.stringify({
-        model: 'claude-opus-4-5',
+        model: state.model || 'claude-opus-4-5',
         max_tokens: 600,
         system: systemPrompt,
         messages: [{ role: 'user', content: prompt }]
@@ -922,7 +575,7 @@ Return ONLY a JSON array of 3 strings, each string being one question. No explan
     const data = await res.json();
 
     if (!res.ok) {
-      resultsEl.innerHTML = `<div class="gen-q-item"><div class="gen-q-text error">⚠ ${data.error?.message || 'API error'}</div></div>`;
+      resultsEl.innerHTML = `<div class="gen-q-item"><div class="gen-q-text error">⚠ ${htmlText(data.error?.message || 'API error')}</div></div>`;
       genInProgress = false;
       return;
     }
@@ -941,13 +594,13 @@ Return ONLY a JSON array of 3 strings, each string being one question. No explan
 
     resultsEl.innerHTML = questions.map((q, i) => `
       <div class="gen-q-item">
-        <div class="gen-q-label">Question ${i + 1} · ${category}</div>
-        <div class="gen-q-text">${q}</div>
+        <div class="gen-q-label">Question ${i + 1} · ${htmlText(category)}</div>
+        <div class="gen-q-text">${htmlText(q)}</div>
       </div>
     `).join('');
 
   } catch(err) {
-    resultsEl.innerHTML = `<div class="gen-q-item"><div class="gen-q-text error">⚠ ${err.message}</div></div>`;
+    resultsEl.innerHTML = `<div class="gen-q-item"><div class="gen-q-text error">⚠ ${htmlText(err.message)}</div></div>`;
   }
 
   genInProgress = false;
@@ -955,7 +608,14 @@ Return ONLY a JSON array of 3 strings, each string being one question. No explan
 
 // ── KEYBOARD SHORTCUT ──
 document.addEventListener('keydown', e => {
+  if (!document.getElementById('setupModal').classList.contains('open')) return;
   if (e.key === 'Escape') closeSetup();
+  if (e.key === 'Tab') {
+    const list = document.querySelectorAll('#setupModal :is(button, a, textarea, input)');
+    const first = list[0], last = list[list.length - 1];
+    if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+    if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+  }
 });
 document.getElementById('setupModal').addEventListener('click', e => {
   if (e.target === e.currentTarget) closeSetup();

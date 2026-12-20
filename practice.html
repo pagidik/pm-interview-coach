@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; connect-src 'none'; media-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Rehearsal · PM Interview Coach</title>
+  <link rel="stylesheet" href="practice.css">
+  <script src="questions.js" defer></script>
+  <script src="practice-core.js" defer></script>
+  <script src="practice.js" defer></script>
+</head>
+<body>
+  <header class="mast">
+    <a class="brand" href="index.html" aria-label="PM Interview Coach question bank">
+      <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="11" fill="currentColor"/>
+        <path d="M8 17v3m5-8v13m5-18v22m5-16v11m5-7v3" fill="none" stroke="#cef692" stroke-width="2.8" stroke-linecap="round"/>
+      </svg>
+      <span>PM Interview Coach</span>
+    </a>
+    <nav aria-label="Practice">
+      <a class="text-btn" href="index.html">Question bank</a>
+      <button id="history" class="subtle" type="button">History <span id="count">0</span></button>
+    </nav>
+  </header>
+  <main>
+    <noscript>This timer needs JavaScript enabled.</noscript>
+    <p class="warning" id="storageWarning" role="status" hidden></p>
+    <div class="topline">
+      <h1>Interview rehearsal</h1>
+      <ol id="steps" aria-label="Rehearsal steps">
+        <li aria-current="step"><span>1</span> Answer</li>
+        <li><span>2</span> Follow-up</li>
+        <li><span>3</span> Review</li>
+      </ol>
+    </div>
+    <section class="sheet" id="session" aria-label="Current round">
+      <div class="content">
+        <div class="between">
+          <span class="eyebrow" id="category"></span>
+          <button class="text-btn" id="choose" type="button">Change question <span aria-hidden="true">↗</span></button>
+        </div>
+        <h2 id="prompt" tabindex="-1"></h2>
+        <p class="previous" id="previous" hidden></p>
+        <details id="hint">
+          <summary>See a hint</summary>
+          <p id="hintText"></p>
+        </details>
+        <div class="scratch">
+          <label for="notes">Scratchpad <span>Optional</span></label>
+          <textarea id="notes" rows="3" maxlength="3000" placeholder="Jot down an opening line or outline your answer…"></textarea>
+          <p class="muted">Use a fictional example. Keep personal and company details out.</p>
+        </div>
+      </div>
+      <aside class="console" aria-label="Timing and recording">
+        <div class="between">
+          <p id="round" class="eyebrow">Answer time</p>
+          <span id="state" role="status">Ready</span>
+        </div>
+        <div class="dial">
+          <svg viewBox="0 0 224 224" aria-hidden="true">
+            <circle cx="112" cy="112" r="104" class="track"/>
+            <circle cx="112" cy="112" r="104" id="arc" pathLength="1" stroke-dasharray="1 1" transform="rotate(-90 112 112)"/>
+            <circle cx="112" cy="112" r="92" pathLength="120" stroke-dasharray=".26 1.74" class="ticks"/>
+          </svg>
+          <div>
+            <output id="time" role="timer" aria-live="off">2:00</output>
+            <span id="timeLabel">remaining</span>
+          </div>
+        </div>
+        <div id="presets" role="group" aria-label="Answer time">
+          <button data-seconds="60">1 min</button>
+          <button data-seconds="120" aria-pressed="true">2 min</button>
+          <button data-seconds="240">4 min</button>
+        </div>
+        <label class="mic" id="micLabel"><input type="checkbox" id="mic"> Record my voice</label>
+        <p id="micHelp" class="muted">Microphone off. Speak aloud or type.</p>
+        <div class="actions">
+          <button class="primary" id="start">Start answer</button>
+          <button class="dark-btn" id="pause" hidden>Pause</button>
+          <button class="primary" id="end" hidden>Finish answer</button>
+          <button class="dark-btn" id="cancel" hidden>Cancel request</button>
+        </div>
+        <p id="notice" role="status" hidden></p>
+      </aside>
+    </section>
+    <section class="review" id="review" hidden aria-label="Review and compare">
+      <div class="content">
+        <p id="reviewCategory" class="eyebrow"></p>
+        <h2 id="reviewTitle" tabindex="-1">How did it go?</h2>
+        <div id="takes"></div>
+        <p id="audioTip" class="muted" hidden>Download any recordings you want to keep before leaving this review. Rehearsal history never saves audio.</p>
+        <div class="compare" id="comparison" hidden></div>
+      </div>
+      <div class="reflect">
+        <fieldset id="checklist"><legend>What did you cover?</legend></fieldset>
+        <div class="scratch">
+          <label for="improve">One change for next time</label>
+          <textarea rows="3" id="improve" maxlength="500" placeholder="I’ll give a concrete example before listing options."></textarea>
+        </div>
+        <label id="includeLabel" class="inline"><input type="checkbox" id="include"> Save both scratchpads too</label>
+        <p id="saveHelp" class="muted">Save times, your checks and next step in this browser. Earlier reviews help choose your next question.</p>
+        <div id="receipt" role="status" hidden></div>
+        <div class="actions wrap">
+          <button class="primary" id="save">Save review</button>
+          <button class="primary" id="next" hidden>Next question</button>
+          <button class="subtle" id="retry">Try again</button>
+          <button class="text-btn" id="print">Print review</button>
+        </div>
+        <p class="print-only" id="printNext"></p>
+      </div>
+    </section>
+    <div class="footline">
+      <p id="explain">A one-minute follow-up comes next. No API key needed.</p>
+      <button id="reset" class="text-btn" hidden>Discard rehearsal</button>
+    </div>
+  </main>
+  <dialog id="picker" aria-labelledby="panelTitle">
+    <div class="dialog-top">
+      <h2 id="panelTitle">Choose a question</h2>
+      <button id="closePanel" class="subtle">Close</button>
+    </div>
+    <div id="filters" class="filters">
+      <label>Category <select id="categoryFilter">
+        <option value="all">All questions</option>
+        <option value="product">Product sense</option><option value="technical">Technical / AI</option>
+        <option value="behavioral">Behavioral</option><option value="strategy">Strategy &amp; metrics</option>
+      </select></label>
+    </div>
+    <p class="muted" id="panelDescription"></p>
+    <details id="transfer" hidden>
+      <summary>Move progress between devices</summary>
+      <p>Download a JSON file here, then import it on another device. It includes question IDs, dates, times and checks. Audio, drafts and settings stay out.</p>
+      <label class="inline"><input type="checkbox" id="withText"> Include saved scratchpads and goals in plain text</label>
+      <div class="actions wrap">
+        <button type="button" class="subtle" id="exportReviews">Download file</button>
+        <button type="button" class="subtle" id="importReviews">Import file</button>
+        <input type="file" id="reviewFile" accept="application/json,.json" hidden>
+      </div>
+      <p role="status" id="transferStatus"></p>
+    </details>
+    <div id="rows"></div>
+  </dialog>
+</body>
+</html>

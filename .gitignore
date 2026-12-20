@@ -1,1 +1,12 @@
 .vercel
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.env
+.env.*
+*.webm
+*.m4a
+*.ogg
+interview-progress*.json
+interview-with-notes*.json
