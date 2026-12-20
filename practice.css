@@ -88,6 +88,16 @@ input[type=checkbox] { flex: none; margin: 2px 0 0; width: 19px; height: 19px; c
 fieldset { border: none; padding: 0; margin: 0; min-inline-size: 0 }
 legend { font-weight: 680; font-size: 1.15rem; letter-spacing: -.025em; padding: 0 }
 fieldset label { margin-top: 16px }
+.change { display: block; width: fit-content; margin-top: 5px; font-size: .76rem; line-height: 1.4; color: var(--dim); font-weight: 600 }
+.change.added, .change.dropped { padding: 3px 9px; border-radius: 7px }
+.change.added { background: #d2edc5; color: #16502f }
+.change.dropped { background: #ffe3bc; color: #7c3b0b }
+.change-summary { font-size: .85rem; font-weight: 640; color: var(--pine) }
+.row h4 { margin: 15px 0 5px; font-size: .86rem }
+.row .check-line { padding: 9px 0; border-top: 1px solid var(--hair); font-size: .9rem; color: var(--ink) }
+@media print {
+  .change.added, .change.dropped { padding: 0 }
+}
 .wrap { flex-wrap: wrap }
 .take { border-top: 1px solid var(--hair); padding: 18px 0; display: grid; gap: .65rem }
 .take:last-child { padding-bottom: 0 }

@@ -126,3 +126,37 @@ test('broken or oversized backups never evict existing reviews', () => {
   assert.throws(() => P.mergeHistory(local, P.exportHistory(large, bank), bank), RangeError);
   assert.deepEqual(local, [review('ta1')]);
 });
+
+test('equal scores can hide a new strength and a missed check', () => {
+  const before = review('ps1', { date: now - day, checks: [true, true, false] });
+  const after = review('ps1', { checks: [true, false, true] });
+  assert.equal(P.score(before), P.score(after));
+  assert.deepEqual(P.compareChecks(after, [after, before]), {
+    date: before.date, changes: ['kept', 'dropped', 'added']
+  });
+});
+
+test('only the closest older attempt on this question counts', () => {
+  const current = review();
+  const closest = review('ps1', { date: now - day, checks: [true, false, false] });
+  const unrelated = [
+    review('ta1', { date: now - 10, checks: [true, true, true] }),
+    review('ps1', { date: now + 2, checks: [true, true, true] }),
+    current
+  ];
+  assert.equal(P.compareChecks(current, unrelated), null);
+  assert.deepEqual(P.compareChecks(current, [
+    review('ps1', { date: now - 2 * day }), ...unrelated, closest
+  ]), { date: closest.date, changes: ['dropped', 'missed', 'missed'] });
+});
+
+test('comparisons adapt after import or deletion without storing extra personal data', () => {
+  const first = review('ps1', { date: now - day, notes: ['Example', 'Details'] });
+  const last = review('ps1', { checks: [true, true, false] });
+  const merged = P.mergeHistory([last], P.exportHistory([first], bank, true), bank);
+  const delta = P.compareChecks(last, merged.reviews);
+  assert.deepEqual(delta, { date: first.date, changes: ['added', 'added', 'missed'] });
+  const afterDeletion = merged.reviews.filter(r => r.date !== first.date);
+  assert.equal(P.compareChecks(last, afterDeletion), null);
+  assert.equal(P.exportHistory(merged.reviews, bank).includes('Example'), false);
+});

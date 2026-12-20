@@ -106,6 +106,7 @@ async function main() {
     await page.check('#checklist input:first-child >> nth=0');
     await page.fill('#improve', 'Explain what changed.');
     await click('save');
+    assert.equal(await page.locator('#checklist .change').count(),0);
     const first = (await stored())[0];
     assert.deepEqual(first.times, [60, 60]);
     assert.deepEqual(first.notes, ['', '']);
@@ -128,6 +129,9 @@ async function main() {
     for (const el of await page.locator('#checklist input').all()) await el.check();
     await click('save');
     assert.match(await value('receipt'), /1\/3 last time.*3\/3 checked/);
+    assert.equal(await page.locator('#checklist .change.added').count(),2);
+    assert.equal(await page.locator('#checklist .change.kept').count(),1);
+    assert.match(await value('receipt'),/2 newly checked/);
     assert.deepEqual((await stored())[0].notes, ['Context first','An outcome']);
     await click('next');
     assert.notEqual(await value('prompt'), bank[10].question);
@@ -156,7 +160,9 @@ async function main() {
     assert.match(await value('rows'), /Context first/);
     await page.getByRole('button', {name:/Delete review/}).first().click();
     assert.equal((await stored()).length, 1);
+    assert.equal(await page.locator('#rows .change-summary').count(),0);
     await importFile(backup,'Added 1 review');
+    assert.equal(await page.locator('#rows .change-summary').count(),1);
     assert.deepEqual((await stored())[0].notes,['Context first','An outcome']);
     assert.equal((await stored()).length, 2);
     await page.getByRole('button', {name:/Delete review/}).first().click();
@@ -193,6 +199,60 @@ async function main() {
     assert.equal(await page.inputValue('#apiKeyInput'),'');
     await page.keyboard.press('Escape');
     console.log('PASS simulated AI calls, settings, session-only key, isolated rehearsal notes');
+    // Swap one check for another. The identical total must not hide the change.
+    await go('practice.html?q=bl1');
+    await page.clock.fastForward(3000);
+    for (let turn=0; turn<2; turn++) {
+      await click('start');
+      await page.clock.fastForward(18000);
+      await click('end');
+    }
+    await page.locator('#checklist input').nth(1).check();
+    await click('save');
+    assert.match(await value('receipt'), /Same total · 1 newly checked · 1 to revisit/);
+    assert.deepEqual(await page.locator('#checklist .change').allTextContents(),
+      ['To revisit','Newly checked','Unchecked both times']);
+    assert.equal(await page.isVisible('#improve'), false);
+    await capture(page,'compared-wide');
+    await page.setViewportSize({width:390, height:844});
+    await click('history');
+    await page.locator('#rows details summary').first().click();
+    assert.deepEqual(await page.locator('#rows .change').allTextContents(),
+      ['To revisit','Newly checked','Unchecked both times']);
+    assert.equal(await page.locator('#rows .row').last().locator('.change').count(),0);
+    assert.equal(await page.locator('#picker').evaluate(p=>p.scrollWidth<=p.clientWidth),true);
+    if (output) await page.screenshot({path:path.join(output,'compared-mobile.png')});
+    await page.setViewportSize({width:320, height:740});
+    assert.equal(await page.locator('#picker').evaluate(p=>p.scrollWidth<=p.clientWidth),true);
+    await page.getByRole('button', {name:/Delete review/}).last().click();
+    assert.equal(await page.locator('#rows .change-summary').count(),0);
+    await page.locator('#rows details summary').first().click();
+    assert.equal(await page.locator('#rows .change').count(),0);
+    await click('closePanel');
+    await page.waitForFunction(() => document.querySelector('#comparison').hidden);
+    assert.equal(await page.locator('#checklist .change').count(),0);
+    assert.doesNotMatch(await value('receipt'), /last time/);
+    await click('history');
+    await page.getByRole('button', {name:/Delete review/}).click();
+    await page.keyboard.press('Escape');
+    await page.getByText('Removed from history').waitFor();
+    assert.equal(await page.evaluate(widthOK),true);
+    await click('retry');
+    await page.fill('#notes','Do not clear my draft');
+    await click('history');
+    await page.locator('#transfer summary').click();
+    await importFile(backup, 'Added 2 reviews');
+    await page.getByRole('button', {name:/Delete review/}).first().click();
+    await click('closePanel');
+    await page.locator('#previous').waitFor();
+    assert.match(await value('previous'), /Explain what changed/);
+    assert.equal(await page.inputValue('#notes'), 'Do not clear my draft');
+    await click('history');
+    await page.getByRole('button', {name:/Delete review/}).first().click();
+    await click('closePanel');
+    await page.locator('#previous').waitFor({state:'hidden'});
+    assert.equal(await page.inputValue('#notes'), 'Do not clear my draft');
+    console.log('PASS retry comparisons, equal scores, mobile, import and deletion');
     await page.close();
 
     // Use a fresh clock and Chromium's generated audio for MediaRecorder.

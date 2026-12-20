@@ -16,6 +16,10 @@ Practice a product interview out loud. Answer one question against the clock, ha
 
 Reviews are self-assessments. The queue puts overdue questions first, then ones you have yet to try. Checking zero or one item schedules a review in one day, two items in three days, and all three in a week. **Mark practiced** in the question bank tracks written practice separately.
 
+### See what changed on a retry
+
+Two answers can both get two checks out of three for different reasons. After you save a retry, the coach compares each item with the previous attempt on the same question. **Newly checked** shows what you added. **To revisit** flags an item you checked before and left unchecked this time. Open **History → Review details** to see the comparison later. The comparison comes from your own checkmarks and updates when you import or delete earlier reviews.
+
 ## Keep control of your data
 
 - The rehearsal page loads local assets and sends no API requests. Recording is optional. Download any audio you want to keep before you retry or leave. Recordings are never saved to history.

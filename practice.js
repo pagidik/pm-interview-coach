@@ -31,7 +31,7 @@
   let activeRecording;
   let request = 0;
   let rounds = [];
-  let saved = false;
+  let saved = null;
   let abandoned = false;
 
   function warnStorage() {
@@ -119,6 +119,12 @@
     drawTime();
   }
 
+  function showPreviousGoal() {
+    const last = previous();
+    $('previous').hidden = !turn && !last?.next;
+    $('previous').textContent = turn ? 'Earlier question · ' + question.question : 'Last time · ' + (last?.next || '');
+  }
+
   function showTurn() {
     timer = null;
     phase = 'ready';
@@ -128,9 +134,7 @@
     $('hint').open = false;
     $('hint').hidden = turn === 1;
     $('hintText').textContent = question.hint;
-    const last = previous();
-    $('previous').hidden = !turn && !last?.next;
-    $('previous').textContent = turn ? 'Earlier question · ' + question.question : 'Last time · ' + (last?.next || '');
+    showPreviousGoal();
     $('explain').textContent = turn ?
       'Your first answer is complete. You have one minute for the follow-up.' :
       'A one-minute follow-up comes next. No API key needed.';
@@ -149,7 +153,7 @@
     }
     turn = 0;
     rounds = [];
-    saved = false;
+    saved = null;
     $('session').hidden = false;
     $('review').hidden = true;
     $('takes').replaceChildren();
@@ -282,6 +286,68 @@
       ' answer · ' + format(r.times[1]) + ' follow-up';
   }
 
+  const changeLabels = {
+    added: 'Newly checked',
+    kept: 'Checked both times',
+    dropped: 'To revisit',
+    missed: 'Unchecked both times'
+  };
+
+  function changeTag(change) {
+    return text('small', changeLabels[change], 'change ' + change);
+  }
+
+  function changeSummary(delta) {
+    const gained = delta.changes.filter(change => change === 'added').length;
+    const lost = delta.changes.filter(change => change === 'dropped').length;
+    if (!gained && !lost) return 'Same checklist as last time';
+    const parts = [];
+    if (gained === lost) parts.push('Same total');
+    if (gained) parts.push(gained + ' newly checked');
+    if (lost) parts.push(lost + ' to revisit');
+    return parts.join(' · ');
+  }
+
+  // Recompute after a history change without resetting an answer in progress.
+  function refreshComparison() {
+    if (phase !== 'review') return;
+    const delta = saved ? Practice.compareChecks(saved, reviews) : null;
+    const last = saved ? delta && reviews.find(r => r.id === saved.id && r.date === delta.date) : previous();
+    $('comparison').replaceChildren();
+    $('comparison').hidden = !last;
+    if (last) {
+      $('comparison').append(text('h3', 'Previous attempt'), text('p', describeReview(last)));
+      if (last.next) $('comparison').append(text('p', 'Your goal · ' + last.next, 'essay'));
+      if (last.notes.some(Boolean)) {
+        const details = document.createElement('details');
+        details.append(text('summary', 'Compare written notes'));
+        last.notes.forEach((note, i) => {
+          if (note) details.append(text('p', (i ? 'Follow-up · ' : 'Answer · ') + note, 'essay'));
+        });
+        $('comparison').append(details);
+      }
+    }
+
+    $('checklist').querySelector('legend').textContent = delta ? 'Since your last attempt' : 'What did you cover?';
+    $('checklist').querySelectorAll('label > span').forEach((copy, i) => {
+      copy.querySelector('small')?.remove();
+      if (delta) copy.append(changeTag(delta.changes[i]));
+      else if (last && !last.checks[i]) copy.append(text('small', ' · Missed last time', 'muted'));
+    });
+    if (!saved) return;
+    const present = reviews.some(r => r.id === saved.id && r.date === saved.date);
+    if (!present) {
+      $('receipt').replaceChildren(text('h3', 'Removed from history'));
+      return;
+    }
+    const before = last ? score(last) + '/3 last time → ' : '';
+    $('receipt').replaceChildren(
+      text('h3', storageOK ? 'Saved in this browser' : 'Kept for this tab only'),
+      text('p', before + score(saved) + '/3 checked. Review again on ' + dateLabel(dueAt(saved)) + '.')
+    );
+    if (delta) $('receipt').append(text('p', changeSummary(delta), 'change-summary'));
+  }
+
   function showReview() {
     readHistory();
     phase = 'review';
@@ -316,32 +382,18 @@
     }
     $('audioTip').hidden = !hasAudio();
     $('includeLabel').hidden = !rounds.some(r => r.notes);
-    const last = previous();
-    $('comparison').hidden = !last;
-    if (last) {
-      $('comparison').replaceChildren(text('h3', 'Previous attempt'), text('p', describeReview(last)));
-      if (last.next) $('comparison').append(text('p', 'Your goal · ' + last.next, 'essay'));
-      if (last.notes.some(Boolean)) {
-        const details = document.createElement('details');
-        details.append(text('summary', 'Compare written notes'));
-        last.notes.forEach((note, i) => {
-          if (note) details.append(text('p', (i ? 'Follow-up · ' : 'Answer · ') + note, 'essay'));
-        });
-        $('comparison').append(details);
-      }
-    }
     const checks = $('checklist');
     checks.disabled = false;
     checks.replaceChildren(text('legend', 'What did you cover?'));
-    checklist(question).forEach((criterion, index) => {
+    checklist(question).forEach(criterion => {
       const label = text('label', '', 'inline');
       const input = document.createElement('input');
       input.type = 'checkbox';
-      const copy = text('span', criterion);
-      if (last && !last.checks[index]) copy.append(text('small', ' · Missed last time', 'muted'));
-      label.append(input, copy);
+      label.append(input, text('span', criterion));
       checks.append(label);
     });
+    refreshComparison();
+    $('improve').closest('.scratch').hidden = false;
     $('improve').readOnly = false;
     $('save').hidden = $('saveHelp').hidden = false;
     $('next').hidden = $('receipt').hidden = true;
@@ -352,7 +404,6 @@
   function save() {
     if (phase !== 'review' || saved) return;
     readHistory();
-    const last = previous();
     const entry = {
       id: question.id, date: Date.now(), limit,
       times: rounds.map(r => r.time),
@@ -361,15 +412,13 @@
       checks: Array.from($('checklist').querySelectorAll('input'), el => el.checked)
     };
     writeHistory([entry, ...reviews]);
-    saved = true;
+    saved = entry;
+    $('improve').closest('.scratch').hidden = !entry.next;
     $('checklist').disabled = true;
     $('improve').readOnly = true;
     $('save').hidden = $('saveHelp').hidden = $('includeLabel').hidden = true;
     $('receipt').hidden = $('next').hidden = false;
-    $('receipt').replaceChildren(
-      text('h3', storageOK ? 'Saved in this browser' : 'Kept for this tab only'),
-      text('p', (last ? score(last) + '/3 last time → ' : '') + score(entry) + '/3 checked. Review again on ' + dateLabel(dueAt(entry)) + '.')
-    );
+    refreshComparison();
     $('explain').textContent = 'Next question prioritizes due reviews, then questions you have not tried.';
     $('reset').hidden = true;
     $('next').focus({ preventScroll: true });
@@ -400,12 +449,26 @@
       const q = questionFor(item.id);
       const row = text('article', '', 'row');
       row.append(text('h3', q.title), text('span', describeReview(item, true), 'muted'));
+      const delta = Practice.compareChecks(item, reviews);
+      if (delta) row.append(text('p', changeSummary(delta), 'change-summary'));
       const details = document.createElement('details');
       details.append(text('summary', 'Review details'), text('p', q.question));
       if (item.notes[0]) details.append(text('p', item.notes[0], 'essay'));
       details.append(text('p', q.probe));
       if (item.notes[1]) details.append(text('p', item.notes[1], 'essay'));
-      checklist(q).forEach((label, i) => details.append(text('p', (item.checks[i] ? 'Checked · ' : 'Unchecked · ') + label)));
+      if (delta) {
+        const date = new Date(delta.date).toLocaleString();
+        details.append(text('h4', 'Compared with ' + date));
+      }
+      checklist(q).forEach((label, i) => {
+        if (!delta) {
+          details.append(text('p', (item.checks[i] ? 'Checked · ' : 'Unchecked · ') + label));
+          return;
+        }
+        const line = text('p', label, 'check-line');
+        line.append(changeTag(delta.changes[i]));
+        details.append(line);
+      });
       if (item.next) row.append(text('p', 'Next time · ' + item.next, 'essay'));
       const buttons = text('div', '', 'between');
       const remove = action('Delete', () => {
@@ -531,6 +594,10 @@
   $('choose').addEventListener('click', () => panel(false));
   $('categoryFilter').addEventListener('change', renderPicker);
   $('closePanel').addEventListener('click', () => $('picker').close());
+  $('picker').addEventListener('close', () => {
+    if (phase === 'ready') showPreviousGoal();
+    else refreshComparison();
+  });
   $('print').addEventListener('click', () => window.print());
   window.addEventListener('beforeprint', () => {
     $('printNext').textContent = $('improve').value ? 'Next time · ' + $('improve').value : '';

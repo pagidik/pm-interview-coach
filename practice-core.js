@@ -19,6 +19,23 @@ const Practice = (() => {
     return review.checks.filter(Boolean).length;
   }
 
+  // A retry can gain one check and lose another with no change to its score.
+  // Match by question and time so imports, deletions and interleaved questions
+  // never turn an unrelated review into the baseline.
+  function compareChecks(current, history) {
+    let prior;
+    for (const candidate of history) {
+      if (candidate.id !== current.id || candidate.date >= current.date) continue;
+      if (!prior || candidate.date > prior.date) prior = candidate;
+    }
+    if (!prior) return null;
+    const changes = current.checks.map((checked, i) => {
+      if (prior.checks[i]) return checked ? 'kept' : 'dropped';
+      return checked ? 'added' : 'missed';
+    });
+    return { date: prior.date, changes };
+  }
+
   function dueAt(review) {
     return review.date + [1, 1, 3, 7][score(review)] * day;
   }
@@ -119,7 +136,7 @@ const Practice = (() => {
     };
   }
 
-  return { key, maxReviews, durations, checklist, score, dueAt, queue, format,
+  return { key, maxReviews, durations, checklist, score, compareChecks, dueAt, queue, format,
     clock, parse, fileLimit, exportHistory, mergeHistory };
 })();
 
